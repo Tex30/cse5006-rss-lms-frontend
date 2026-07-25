@@ -1,5 +1,5 @@
 export interface Post {
-  slug: string;
+  id: number;
   title: string;
   date: string; // ISO date
   author: string;
@@ -7,19 +7,22 @@ export interface Post {
   summary: string;
   content: string[]; // paragraphs
   tags: string[];
+  imageUrl: string;
 }
 
 /**
  * PLACEHOLDER CONTENT.
  * Assessment 1 is frontend-only — there is no live RSS ingestion yet, so this
  * file stands in for the RSS Server's output using the blog-based structure
- * from Module 4 Part 2. Swap this array for the actual Module 4 Part 2
- * dataset (or your own sample set) before submitting; every component reads
- * through the `Post` type above, so the UI needs no changes when you do.
+ * from Module 4 Part 2 (numeric `id`, `imageUrl` on every item — the same
+ * fields the Workshop 4 Part 2 blog lab's `Blog` type uses). Swap this array
+ * for the actual Module 4 Part 2 dataset (or your own sample set) before
+ * submitting; every component reads through the `Post` type above, so the
+ * UI needs no changes when you do.
  */
 export const posts: Post[] = [
   {
-    slug: "welcome-to-rss-hub",
+    id: 1,
     title: "Welcome to RSS Hub",
     date: "2026-07-20",
     author: "Michael Teixeira",
@@ -32,9 +35,10 @@ export const posts: Post[] = [
       "Assessment 2 will introduce an actual RSS-parsing server. Because the frontend already treats every article as a typed Post object, connecting to real data should mean swapping the source of that array, not rebuilding the pages.",
     ],
     tags: ["announcement", "project"],
+    imageUrl: "https://picsum.photos/seed/rss-hub-welcome/800/450",
   },
   {
-    slug: "designing-for-quick-scanning",
+    id: 2,
     title: "Designing for Quick Scanning",
     date: "2026-07-19",
     author: "Michael Teixeira",
@@ -47,9 +51,10 @@ export const posts: Post[] = [
       "The view choice itself is saved to local storage, alongside theme and motion preferences, so returning visitors land back on whichever mode they left the site in.",
     ],
     tags: ["design", "ux"],
+    imageUrl: "https://picsum.photos/seed/rss-hub-scanning/800/450",
   },
   {
-    slug: "theming-without-a-flash",
+    id: 3,
     title: "Theming Without the Flash",
     date: "2026-07-18",
     author: "Michael Teixeira",
@@ -62,9 +67,10 @@ export const posts: Post[] = [
       "The same script also seeds the reduced-motion preference from the OS setting on a first visit, so a user who has already told their operating system they prefer less motion gets that respected immediately, without having to find the setting again on this site.",
     ],
     tags: ["engineering", "accessibility"],
+    imageUrl: "https://picsum.photos/seed/rss-hub-theming/800/450",
   },
   {
-    slug: "accessibility-checklist",
+    id: 4,
     title: "The Accessibility Checklist Behind This Build",
     date: "2026-07-17",
     author: "Michael Teixeira",
@@ -77,9 +83,10 @@ export const posts: Post[] = [
       "The hide/show sections on the Home page use the native <details>/<summary> elements rather than a hand-rolled accordion — they get keyboard toggling, screen-reader state announcements and sensible default styling from the browser itself, which is one less place for an accessibility bug to hide.",
     ],
     tags: ["accessibility", "engineering"],
+    imageUrl: "https://picsum.photos/seed/rss-hub-a11y/800/450",
   },
   {
-    slug: "from-rss-to-lms",
+    id: 5,
     title: "From RSS to LMS: The Bigger Picture",
     date: "2026-07-16",
     author: "Michael Teixeira",
@@ -92,9 +99,10 @@ export const posts: Post[] = [
       "It also makes the eventual integration a much smaller step: connect a fetch call where the sample array currently sits, and the cards, list view, breadcrumbs and detail pages should all continue working unchanged.",
     ],
     tags: ["architecture", "rss"],
+    imageUrl: "https://picsum.photos/seed/rss-hub-pipeline/800/450",
   },
   {
-    slug: "responsive-navigation-notes",
+    id: 6,
     title: "Notes on the Responsive Navigation",
     date: "2026-07-15",
     author: "Michael Teixeira",
@@ -107,5 +115,6 @@ export const posts: Post[] = [
       "Both menus close on outside click and on Escape, and neither traps focus in a way that would strand a keyboard user — tabbing through either one lands back on the surrounding page once it closes.",
     ],
     tags: ["design", "navigation"],
+    imageUrl: "https://picsum.photos/seed/rss-hub-navigation/800/450",
   },
 ];

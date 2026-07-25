@@ -38,7 +38,7 @@ npm run lint    # ESLint
 | `/`               | Home — introduction, latest posts, RSS→LMS workflow explainer      |
 | `/about`           | Project explanation, student details, video walkthrough            |
 | `/feeds`           | All posts, switchable card/list view                               |
-| `/feeds/[slug]`    | Individual post detail page                                        |
+| `/feeds/[id]`      | Individual post detail page                                        |
 | `/settings`        | Theme, feed layout and reduced-motion preferences                  |
 
 ## Architecture
@@ -59,9 +59,13 @@ hydration to apply the saved theme immediately, avoiding a flash of the
 wrong theme on load.
 
 **Content:** `data/posts.ts` is placeholder content in the blog-based
-structure introduced in Module 4 Part 2, standing in for what a real RSS
-feed will provide. Every page reads through the typed `Post` interface, so
-Assessment 2 should only need to swap the data source, not the UI.
+structure introduced in Module 4 Part 2 — the `Post` type shares Module 4
+Part 2's `id`/`title`/`author`/`date`/`imageUrl` fields (plus `category`,
+`summary`, `tags` for richer scanning/detail than the workshop's minimal
+`Blog` type), and posts are addressed by numeric `id` the same way the
+Workshop 4 Part 2 blog lab's `/blog/[id]` route does. Every page reads
+through the typed `Post` interface, so Assessment 2 should only need to
+swap the data source, not the UI.
 
 > ⚠️ Before submitting: replace `data/posts.ts` with the actual Module 4
 > Part 2 content (or your own finalised sample set), and fill in the real

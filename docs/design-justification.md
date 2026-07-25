@@ -56,7 +56,7 @@ consumer.
 
 The data layer is intentionally decoupled from the pages that render it.
 `data/posts.ts` exports an array of typed `Post` objects; `lib/posts.ts`
-exposes `getAllPosts()` and `getPostBySlug()`. No page imports the raw array
+exposes `getAllPosts()` and `getPostById()`. No page imports the raw array
 directly. That indirection is the whole point: when Assessment 2 replaces
 local sample data with a real RSS Server response, only `lib/posts.ts`
 needs to change — from returning a static array to calling an API route —

@@ -58,7 +58,7 @@ export default function FeedList({ posts }: { posts: Post[] }) {
         }
       >
         {posts.map((post) => (
-          <PostCard key={post.slug} post={post} layout={feedLayout} />
+          <PostCard key={post.id} post={post} layout={feedLayout} />
         ))}
       </div>
     </div>
