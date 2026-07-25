@@ -100,7 +100,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const value: PreferencesContextValue = {
     ...prefs,
-    resolvedTheme: resolveTheme(prefs.theme),
+    // Match the server's unconditional "light" default (it has no `window`
+    // to check the OS preference against) until after mount. Resolving
+    // "system" via matchMedia on the client's very first render — before
+    // this component has mounted — would disagree with what the server sent
+    // and trigger a hydration mismatch on the theme-toggle icon/aria-label.
+    // The real value takes over one render later, once `hydrated` flips.
+    resolvedTheme: hydrated ? resolveTheme(prefs.theme) : "light",
     setTheme: (theme) => setPrefs((p) => ({ ...p, theme })),
     setFeedLayout: (feedLayout) => setPrefs((p) => ({ ...p, feedLayout })),
     setReduceMotion: (reduceMotion) => setPrefs((p) => ({ ...p, reduceMotion })),
