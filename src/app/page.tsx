@@ -1,65 +1,90 @@
-import Image from "next/image";
+import Link from "next/link";
+import PostCard from "@/components/PostCard";
+import HideShowSection from "@/components/HideShowSection";
+import { getAllPosts } from "@/lib/posts";
 
-export default function Home() {
+export default function HomePage() {
+  const latestPosts = getAllPosts().slice(0, 3);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:text-left">
+          <p className="text-sm font-medium uppercase tracking-wide text-accent">
+            CSE5006 · Assessment 1
           </p>
+          <h1 className="mt-2 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+            RSS Hub
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg text-muted">
+            A usability-first frontend for an RSS Server that feeds curated
+            content into La Trobe&apos;s LMS. This stage focuses entirely on
+            interface, navigation and accessibility — the live RSS pipeline
+            arrives in Assessment 2.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
+            <Link
+              href="/feeds"
+              className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground hover:opacity-90 focus-ring"
+            >
+              Browse feeds
+            </Link>
+            <Link
+              href="/about"
+              className="rounded-md border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-accent-soft focus-ring"
+            >
+              About the project
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </section>
+
+      <section className="mx-auto w-full max-w-5xl px-4 py-12">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-foreground">
+            Latest from the feed
+          </h2>
+          <Link
+            href="/feeds"
+            className="rounded text-sm font-medium text-accent hover:underline focus-ring"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            View all →
+          </Link>
         </div>
-      </main>
-    </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {latestPosts.map((post) => (
+            <PostCard key={post.slug} post={post} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-5xl px-4 pb-16">
+        <h2 className="text-xl font-semibold text-foreground">
+          How RSS becomes an LMS post
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          Three stages carry a story from its original feed into the LMS.
+          Expand each step to see what it&apos;s responsible for.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <HideShowSection title="1. Source feeds" defaultOpen>
+            External blogs and news sites publish RSS/Atom feeds. In
+            Assessment 2 the server will poll these on a schedule; for now
+            this frontend renders the same shape of data from local sample
+            content.
+          </HideShowSection>
+          <HideShowSection title="2. RSS Server processing">
+            The backend (Assessment 2) will parse, de-duplicate and normalise
+            incoming items into the Post shape this frontend already expects
+            — so no UI changes should be needed when it goes live.
+          </HideShowSection>
+          <HideShowSection title="3. Display in the LMS">
+            Normalised items render here as scannable cards or a compact
+            list, with full detail on their own page — the same components an
+            embedded LMS view will reuse.
+          </HideShowSection>
+        </div>
+      </section>
+    </>
   );
 }
