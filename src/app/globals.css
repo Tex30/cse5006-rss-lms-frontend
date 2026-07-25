@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
+/* Design tokens — light theme (default) */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --surface: #f7f8fa;
+  --foreground: #16181d;
+  --muted: #52596b;
+  --border: #e2e4ea;
+  --accent: #4f46e5;
+  --accent-foreground: #ffffff;
+  --accent-soft: #eef0fe;
 }
 
+/* Dark theme — applied via data-theme, set by the inline script in the root
+   layout (see lib/theme-script.ts) before first paint, and kept in sync by
+   PreferencesContext afterwards. */
+:root[data-theme="dark"] {
+  --background: #0f1115;
+  --surface: #171a21;
+  --foreground: #eef0f4;
+  --muted: #a3a9b8;
+  --border: #2a2e38;
+  --accent: #818cf8;
+  --accent-foreground: #0f1115;
+  --accent-soft: #23263a;
+}
+
+/* Fallback for the brief window before the inline script runs (e.g. JS
+   disabled) — matches OS preference when no explicit choice has been saved. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --background: #0f1115;
+    --surface: #171a21;
+    --foreground: #eef0f4;
+    --muted: #a3a9b8;
+    --border: #2a2e38;
+    --accent: #818cf8;
+    --accent-foreground: #0f1115;
+    --accent-soft: #23263a;
+  }
+}
+
+/* Maps the CSS variables above to Tailwind utility classes:
+   bg-background, text-foreground, bg-accent, border-border, etc. */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Reduced motion — driven by the Settings page toggle (persisted to
+   localStorage), not just the OS-level prefers-reduced-motion query, so a
+   user can opt in/out explicitly regardless of their device's global setting. */
+:root[data-motion="reduce"] * {
+  transition: none !important;
+  animation: none !important;
+}
+
+@layer utilities {
+  /* Visible only for keyboard focus (:focus-visible), not mouse clicks —
+     consistent focus indicator across every interactive element. */
+  .focus-ring {
+    outline: none;
+  }
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
