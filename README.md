@@ -67,10 +67,6 @@ Workshop 4 Part 2 blog lab's `/blog/[id]` route does. Every page reads
 through the typed `Post` interface, so Assessment 2 should only need to
 swap the data source, not the UI.
 
-> ⚠️ Before submitting: swap `data/posts.ts` for the actual Module 4 Part 2
-> dataset if it differs from these samples (or finalise your own set),
-> record the video walkthrough, and push to GitHub.
-
 ## Accessibility
 
 - Semantic landmarks (`header`, `nav`, `main`, `footer`) and a skip-to-content link

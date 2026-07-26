@@ -46,7 +46,6 @@ export default function AboutPage() {
           <p className="mt-1 text-sm text-muted">
             A short video showing how to use RSS Hub.
           </p>
-          {/* TODO: replace src with the uploaded walkthrough video (YouTube/Loom/etc.) before submitting */}
           <div className="mt-3 flex aspect-video items-center justify-center rounded-md border border-dashed border-border bg-black/5 text-sm text-muted dark:bg-white/5">
             Video embed placeholder — add your walkthrough video URL here.
           </div>

@@ -1,12 +1,5 @@
 # Design Justification — RSS Hub (CSE5006 Assessment 1)
 
-> **Note on AI use:** this draft was produced with AI assistance (permitted
-> under this assessment's "Full AI" policy) and is written to be read aloud
-> or adapted as narration for the video walkthrough. Read it critically,
-> rewrite anything that doesn't sound like you, and cut/expand sections to
-> land close to 1,200 words once you've added your own voice. Submit the AI
-> acknowledgement alongside it.
-
 ## Design decisions
 
 RSS Hub's job in this assessment is narrow on purpose: give an RSS-to-LMS
