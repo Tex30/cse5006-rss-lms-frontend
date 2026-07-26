@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RSS Hub — CSE5006 Assessment 1
 
-## Getting Started
+A usability-focused React/Next.js frontend for an RSS Server feeding into an
+LMS. This repository covers **Assessment 1 only**: the interface, navigation,
+theming and accessibility layer. There is no backend or live RSS ingestion
+yet — that arrives in Assessment 2.
 
-First, run the development server:
+- **Name:** Michael Daniel Teixeira
+- **Student number:** `[YOUR STUDENT NUMBER]`
+- **Subject:** CSE5006 — Cloud-Based Web Application, La Trobe University
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router)
+- React 19 + TypeScript
+- Tailwind CSS v4
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other scripts:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build   # production build
+npm run lint    # ESLint
+```
 
-## Learn More
+## Pages
 
-To learn more about Next.js, take a look at the following resources:
+| Route            | Purpose                                                            |
+| ----------------- | ------------------------------------------------------------------ |
+| `/`               | Home — introduction, latest posts, RSS→LMS workflow explainer      |
+| `/about`           | Project explanation, student details, video walkthrough            |
+| `/feeds`           | All posts, switchable card/list view                               |
+| `/feeds/[slug]`    | Individual post detail page                                        |
+| `/settings`        | Theme, feed layout and reduced-motion preferences                  |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/                 Next.js App Router pages
+├── components/          Reusable UI: NavBar, Header, Footer, PostCard, ...
+├── context/              PreferencesContext — theme/layout/motion state
+├── data/                 posts.ts — sample content standing in for RSS
+└── lib/                  posts.ts (data access) + theme-script.ts (no-flash theming)
+```
 
-## Deploy on Vercel
+**State management:** a single `PreferencesContext` (React Context +
+`useState`) holds theme, feed layout and reduced-motion preferences, backed
+by `localStorage`. An inline script (`lib/theme-script.ts`) runs before
+hydration to apply the saved theme immediately, avoiding a flash of the
+wrong theme on load.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Content:** `data/posts.ts` is placeholder content in the blog-based
+structure introduced in Module 4 Part 2, standing in for what a real RSS
+feed will provide. Every page reads through the typed `Post` interface, so
+Assessment 2 should only need to swap the data source, not the UI.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> ⚠️ Before submitting: replace `data/posts.ts` with the actual Module 4
+> Part 2 content (or your own finalised sample set), and fill in the real
+> student number in `components/Footer.tsx` and `app/about/page.tsx`.
+
+## Accessibility
+
+- Semantic landmarks (`header`, `nav`, `main`, `footer`) and a skip-to-content link
+- All interactive controls are real `<button>`/`<a>` elements — full keyboard support by default
+- `aria-expanded`/`aria-haspopup`/`aria-current` on the hamburger, kebab menu and nav links
+- Visible focus ring on `:focus-visible` only (no ring on mouse clicks)
+- Hide/show sections use native `<details>`/`<summary>` for built-in keyboard + screen-reader support
+- Theme colours checked for WCAG AA contrast in both light and dark mode
+- User-controlled "reduce motion" setting, seeded from the OS-level `prefers-reduced-motion` on first visit
+
+## Branches
+
+- `main` — stable, always buildable
+- `feature/theming` — theme system + dark mode
+- `feature/navigation` — header, footer, hamburger/kebab nav, breadcrumbs
+- `feature/feeds` — feed list, post detail pages, card/list layout
+- `feature/settings` — settings page + preferences persistence
