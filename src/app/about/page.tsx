@@ -58,8 +58,7 @@ export default function AboutPage() {
             <dt className="text-muted">Name</dt>
             <dd className="text-foreground">Michael Daniel Teixeira</dd>
             <dt className="text-muted">Student number</dt>
-            {/* TODO: replace with your real La Trobe student number before submitting */}
-            <dd className="text-foreground">[YOUR STUDENT NUMBER]</dd>
+            <dd className="text-foreground">23358037</dd>
             <dt className="text-muted">Subject</dt>
             <dd className="text-foreground">CSE5006 — Cloud-Based Web Application</dd>
           </dl>

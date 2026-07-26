@@ -6,7 +6,7 @@ theming and accessibility layer. There is no backend or live RSS ingestion
 yet — that arrives in Assessment 2.
 
 - **Name:** Michael Daniel Teixeira
-- **Student number:** `[YOUR STUDENT NUMBER]`
+- **Student number:** `23358037`
 - **Subject:** CSE5006 — Cloud-Based Web Application, La Trobe University
 
 ## Stack
@@ -67,9 +67,9 @@ Workshop 4 Part 2 blog lab's `/blog/[id]` route does. Every page reads
 through the typed `Post` interface, so Assessment 2 should only need to
 swap the data source, not the UI.
 
-> ⚠️ Before submitting: replace `data/posts.ts` with the actual Module 4
-> Part 2 content (or your own finalised sample set), and fill in the real
-> student number in `components/Footer.tsx` and `app/about/page.tsx`.
+> ⚠️ Before submitting: swap `data/posts.ts` for the actual Module 4 Part 2
+> dataset if it differs from these samples (or finalise your own set),
+> record the video walkthrough, and push to GitHub.
 
 ## Accessibility
 
