@@ -47,8 +47,14 @@ export default function AboutPage() {
           <p className="mt-1 text-sm text-muted">
             A short video showing how to use RSS Hub.
           </p>
-          <div className="mt-3 flex aspect-video items-center justify-center rounded-md border border-dashed border-border bg-black/5 text-sm text-muted dark:bg-white/5">
-            Video embed placeholder — add your walkthrough video URL here.
+          <div className="mt-3 aspect-video overflow-hidden rounded-md border border-border">
+            <iframe
+              src="https://drive.google.com/file/d/1H3Z1hsXanVGnL1bMGgrF0sW3QLsIre-Z/preview"
+              className="h-full w-full"
+              allow="autoplay"
+              allowFullScreen
+              title="RSS Hub walkthrough video"
+            />
           </div>
         </section>
 
