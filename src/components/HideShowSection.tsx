@@ -1,11 +1,5 @@
 import type { ReactNode } from "react";
 
-/**
- * Built on the native <details>/<summary> elements rather than a hand-rolled
- * accordion: keyboard toggling, screen-reader open/closed state, and search
- * engine visibility all come for free from the browser, which is one less
- * place for an accessibility bug to hide.
- */
 export default function HideShowSection({
   title,
   children,

@@ -25,7 +25,7 @@ export default function PostCard({
       }`}
     >
       {!isList && (
-        // eslint-disable-next-line @next/next/no-img-element -- placeholder sample content from an external seed URL, not a local optimisable asset
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={post.imageUrl}
           alt=""
@@ -34,7 +34,7 @@ export default function PostCard({
       )}
       <div className={isList ? "flex items-center gap-3" : "p-4"}>
         {isList && (
-          // eslint-disable-next-line @next/next/no-img-element -- placeholder sample content from an external seed URL, not a local optimisable asset
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={post.imageUrl}
             alt=""

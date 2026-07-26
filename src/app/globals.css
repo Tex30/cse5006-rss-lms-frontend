@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Design tokens — light theme (default) */
 :root {
   --background: #ffffff;
   --surface: #f7f8fa;
@@ -12,9 +11,6 @@
   --accent-soft: #eef0fe;
 }
 
-/* Dark theme — applied via data-theme, set by the inline script in the root
-   layout (see lib/theme-script.ts) before first paint, and kept in sync by
-   PreferencesContext afterwards. */
 :root[data-theme="dark"] {
   --background: #0f1115;
   --surface: #171a21;
@@ -26,8 +22,6 @@
   --accent-soft: #23263a;
 }
 
-/* Fallback for the brief window before the inline script runs (e.g. JS
-   disabled) — matches OS preference when no explicit choice has been saved. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --background: #0f1115;
@@ -41,8 +35,6 @@
   }
 }
 
-/* Maps the CSS variables above to Tailwind utility classes:
-   bg-background, text-foreground, bg-accent, border-border, etc. */
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -62,17 +54,12 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Reduced motion — driven by the Settings page toggle (persisted to
-   localStorage), not just the OS-level prefers-reduced-motion query, so a
-   user can opt in/out explicitly regardless of their device's global setting. */
 :root[data-motion="reduce"] * {
   transition: none !important;
   animation: none !important;
 }
 
 @layer utilities {
-  /* Visible only for keyboard focus (:focus-visible), not mouse clicks —
-     consistent focus indicator across every interactive element. */
   .focus-ring {
     outline: none;
   }

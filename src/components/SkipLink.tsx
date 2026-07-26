@@ -1,8 +1,3 @@
-/**
- * Standard "skip to content" link — invisible until keyboard-focused, then
- * jumps straight past the header/nav to <main>. Lets keyboard and
- * screen-reader users bypass the navigation on every single page load.
- */
 export default function SkipLink() {
   return (
     <a

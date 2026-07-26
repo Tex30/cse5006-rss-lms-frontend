@@ -1,25 +1,15 @@
 export interface Post {
   id: number;
   title: string;
-  date: string; // ISO date
+  date: string;
   author: string;
   category: string;
   summary: string;
-  content: string[]; // paragraphs
+  content: string[];
   tags: string[];
   imageUrl: string;
 }
 
-/**
- * PLACEHOLDER CONTENT.
- * Assessment 1 is frontend-only — there is no live RSS ingestion yet, so this
- * file stands in for the RSS Server's output using the blog-based structure
- * from Module 4 Part 2 (numeric `id`, `imageUrl` on every item — the same
- * fields the Workshop 4 Part 2 blog lab's `Blog` type uses). Swap this array
- * for the actual Module 4 Part 2 dataset (or your own sample set) before
- * submitting; every component reads through the `Post` type above, so the
- * UI needs no changes when you do.
- */
 export const posts: Post[] = [
   {
     id: 1,

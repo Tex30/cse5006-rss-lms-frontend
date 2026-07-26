@@ -16,14 +16,6 @@ const SECONDARY_LINKS = [
   { href: "/settings", label: "Settings" },
 ];
 
-/**
- * Two menus, deliberately: PRIMARY_LINKS (Home/Feeds) stay visible as plain
- * links on desktop since they're used constantly; SECONDARY_LINKS
- * (About/Settings) live behind a kebab menu since they're used rarely and
- * shouldn't compete for space in the bar. On small screens everything
- * collapses into the single hamburger menu instead, since there's no room
- * for two separate affordances.
- */
 export default function NavBar() {
   const pathname = usePathname();
   const { resolvedTheme, setTheme } = usePreferences();
@@ -31,11 +23,6 @@ export default function NavBar() {
   const [kebabOpen, setKebabOpen] = useState(false);
   const kebabRef = useRef<HTMLDivElement>(null);
 
-  // Close both menus whenever the route changes (e.g. right after a link
-  // click). Adjusted during render rather than in an Effect — this is the
-  // React-recommended pattern for "reset state when a prop changes"
-  // (see react.dev/learn/you-might-not-need-an-effect), and avoids the
-  // extra render an Effect-based reset would otherwise cause.
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -43,8 +30,6 @@ export default function NavBar() {
     setKebabOpen(false);
   }
 
-  // Close the kebab dropdown on outside click or Escape — keeps it from
-  // trapping keyboard/mouse focus once the user has moved on.
   useEffect(() => {
     function onClick(e: MouseEvent) {
       if (kebabRef.current && !kebabRef.current.contains(e.target as Node)) {
@@ -85,7 +70,6 @@ export default function NavBar() {
           RSS<span className="text-accent">Hub</span>
         </Link>
 
-        {/* Desktop-only primary links */}
         <div className="hidden items-center gap-1 md:flex">
           {PRIMARY_LINKS.map((l) => (
             <Link
@@ -109,8 +93,6 @@ export default function NavBar() {
             {resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>
 
-          {/* Kebab menu: compact access to About/Settings, desktop only —
-              on mobile these links move into the hamburger panel instead. */}
           <div className="relative hidden md:block" ref={kebabRef}>
             <button
               type="button"
@@ -141,8 +123,6 @@ export default function NavBar() {
             )}
           </div>
 
-          {/* Hamburger: collapses the whole nav on small screens. The three
-              bars animate into an X via CSS transforms on mobileOpen. */}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
@@ -171,8 +151,6 @@ export default function NavBar() {
         </div>
       </div>
 
-      {/* Mobile panel: primary + secondary links together, since there's no
-          room for a separate kebab menu at this width. */}
       <div
         id="mobile-menu"
         className={`overflow-hidden transition-all duration-200 md:hidden ${

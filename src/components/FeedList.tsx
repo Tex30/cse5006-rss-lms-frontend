@@ -4,11 +4,6 @@ import PostCard from "@/components/PostCard";
 import { usePreferences } from "@/context/PreferencesContext";
 import type { Post } from "@/data/posts";
 
-/**
- * Client component so it can read the shared feedLayout preference — the
- * page itself (app/feeds/page.tsx) stays a server component and just passes
- * the already-loaded posts down as props.
- */
 export default function FeedList({ posts }: { posts: Post[] }) {
   const { feedLayout, setFeedLayout } = usePreferences();
 

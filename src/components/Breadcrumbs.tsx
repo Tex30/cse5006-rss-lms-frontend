@@ -9,16 +9,11 @@ interface Crumb {
   href?: string;
 }
 
-/**
- * Derives a breadcrumb trail from the current URL automatically. Dynamic
- * routes (e.g. /feeds/some-post-slug) pass `override` so the last crumb
- * shows the post's real title instead of its raw slug.
- */
 export default function Breadcrumbs({ override }: { override?: string }) {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
 
-  if (segments.length === 0) return null; // nothing to show on the home page
+  if (segments.length === 0) return null;
 
   const crumbs: Crumb[] = [{ label: "Home", href: "/" }];
   let path = "";
