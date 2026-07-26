@@ -1,3 +1,4 @@
+// PreferencesContext — theme, feed layout and reduced-motion state. Michael Teixeira.
 "use client";
 
 import {

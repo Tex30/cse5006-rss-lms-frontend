@@ -1,3 +1,4 @@
+// FeedList — card/list layout toggle over a set of posts. Michael Teixeira.
 "use client";
 
 import PostCard from "@/components/PostCard";

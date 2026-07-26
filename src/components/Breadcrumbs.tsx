@@ -1,3 +1,4 @@
+// Breadcrumbs — derives a breadcrumb trail from the current URL. Michael Teixeira.
 "use client";
 
 import Link from "next/link";

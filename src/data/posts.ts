@@ -1,3 +1,4 @@
+// Sample post data standing in for live RSS content. Michael Teixeira.
 export interface Post {
   id: number;
   title: string;

@@ -1,3 +1,4 @@
+// NavBar — hamburger (mobile) + kebab (desktop) navigation menus. Michael Teixeira.
 "use client";
 
 import Link from "next/link";

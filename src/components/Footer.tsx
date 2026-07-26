@@ -1,3 +1,4 @@
+// Footer — name and student number on every page. Michael Teixeira.
 export default function Footer() {
   return (
     <footer className="mt-auto border-t border-border bg-surface">

@@ -1,3 +1,4 @@
+// posts — data-access functions over the sample posts array. Michael Teixeira.
 import { posts, type Post } from "@/data/posts";
 
 export function getAllPosts(): Post[] {

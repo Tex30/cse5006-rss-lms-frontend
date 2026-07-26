@@ -1,3 +1,4 @@
+// theme-script — inline no-flash theme/motion init, run before hydration. Michael Teixeira.
 export const themeInitScript = `
 (function () {
   try {

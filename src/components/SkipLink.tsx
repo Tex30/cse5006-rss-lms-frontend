@@ -1,3 +1,4 @@
+// SkipLink — skip-to-content link for keyboard/screen-reader users. Michael Teixeira.
 export default function SkipLink() {
   return (
     <a

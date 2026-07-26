@@ -1,3 +1,4 @@
+// Feeds page — lists all posts via FeedList. Michael Teixeira.
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import FeedList from "@/components/FeedList";

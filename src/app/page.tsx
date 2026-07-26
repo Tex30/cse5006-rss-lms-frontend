@@ -1,3 +1,4 @@
+// Home page — intro, latest posts, RSS-to-LMS workflow explainer. Michael Teixeira.
 import Link from "next/link";
 import PostCard from "@/components/PostCard";
 import HideShowSection from "@/components/HideShowSection";

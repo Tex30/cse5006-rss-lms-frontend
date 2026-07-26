@@ -1,3 +1,4 @@
+// PostCard — renders one post as a card or list row. Michael Teixeira.
 import Link from "next/link";
 import type { Post } from "@/data/posts";
 

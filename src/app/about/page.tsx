@@ -1,3 +1,4 @@
+// About page — project scope, video walkthrough, student details. Michael Teixeira.
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";

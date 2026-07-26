@@ -1,3 +1,4 @@
+/* globals.css — theme tokens (light/dark), reduced-motion, focus ring. Michael Teixeira. */
 @import "tailwindcss";
 
 :root {

@@ -1,3 +1,4 @@
+// Header — assessment title bar + NavBar. Michael Teixeira.
 import NavBar from "@/components/NavBar";
 
 export default function Header() {

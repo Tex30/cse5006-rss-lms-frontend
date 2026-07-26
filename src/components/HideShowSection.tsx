@@ -1,3 +1,4 @@
+// HideShowSection — native details/summary hide-show block. Michael Teixeira.
 import type { ReactNode } from "react";
 
 export default function HideShowSection({

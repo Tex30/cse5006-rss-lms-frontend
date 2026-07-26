@@ -1,3 +1,4 @@
+// Settings page — theme, feed layout and reduced-motion controls. Michael Teixeira.
 "use client";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
