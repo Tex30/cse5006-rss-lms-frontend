@@ -38,6 +38,7 @@ yarn-error.log*
 
 # personal recording notes — not part of the submitted repo
 docs/video-script.md
+docs/understanding-the-project.md
 
 # typescript
 *.tsbuildinfo

@@ -7,6 +7,7 @@ import { themeInitScript } from "@/lib/theme-script";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SkipLink from "@/components/SkipLink";
+import BackToTop from "@/components/BackToTop";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,8 +40,6 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground antialiased">
-        {/* Sets data-theme/data-motion on <html> before hydration — see
-            lib/theme-script.ts for why this has to run this early. */}
         <script
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
@@ -52,6 +51,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <BackToTop />
         </PreferencesProvider>
       </body>
     </html>
