@@ -1,8 +1,30 @@
-// Data access for posts. Michael Teixeira.
+// Data access for posts and feeds. Michael Teixeira.
 //
-// In Assessment 1 these functions read a local array. They now fetch from the
-// RSS Server API instead — every page still calls the same two functions, so
-// nothing downstream had to change.
+// In Assessment 1 the read functions returned a local array. They now fetch
+// from the RSS Server API instead — every page still calls the same functions,
+// so nothing downstream had to change. The write functions below back the
+// admin page.
+
+export interface Feed {
+  id: string;
+  title: string;
+  description: string;
+  link: string;
+  language: string;
+  _count?: { posts: number };
+}
+
+/** Fields the admin form submits. The API fills in guid and timestamps. */
+export interface PostInput {
+  title: string;
+  author: string;
+  description: string;
+  content?: string;
+  link: string;
+  imageUrl?: string;
+  category?: string;
+  feedId: string;
+}
 
 export interface Post {
   id: string;
@@ -60,6 +82,68 @@ export async function getPostById(id: string): Promise<Post | null> {
     console.error(`Failed to fetch post ${id}:`, error);
     return null;
   }
+}
+
+export async function getAllFeeds(): Promise<Feed[]> {
+  try {
+    const res = await fetch(`${apiBaseUrl()}/api/feeds`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`API responded ${res.status}`);
+    return (await res.json()) as Feed[];
+  } catch (error) {
+    console.error("Failed to fetch feeds:", error);
+    return [];
+  }
+}
+
+/**
+ * Write operations backing the admin page.
+ *
+ * Unlike the read functions, these deliberately throw on failure rather than
+ * swallowing the error: a create or delete that silently does nothing is worse
+ * than one that reports why, so the admin page catches and displays the
+ * message the API actually returned.
+ */
+async function readError(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = await res.json();
+    return body?.error ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function createPost(input: PostInput): Promise<Post> {
+  const res = await fetch(`${apiBaseUrl()}/api/posts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw new Error(await readError(res, "Could not create the post"));
+  return (await res.json()) as Post;
+}
+
+export async function updatePost(
+  id: string,
+  input: Partial<PostInput>
+): Promise<Post> {
+  const res = await fetch(
+    `${apiBaseUrl()}/api/posts?id=${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    }
+  );
+  if (!res.ok) throw new Error(await readError(res, "Could not update the post"));
+  return (await res.json()) as Post;
+}
+
+export async function deletePost(id: string): Promise<void> {
+  const res = await fetch(
+    `${apiBaseUrl()}/api/posts?id=${encodeURIComponent(id)}`,
+    { method: "DELETE" }
+  );
+  if (!res.ok) throw new Error(await readError(res, "Could not delete the post"));
 }
 
 /** Server status, surfaced in the UI so the frontend shows operational output. */
