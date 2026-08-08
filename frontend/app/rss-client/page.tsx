@@ -1,10 +1,16 @@
-// RSS Client — fetches and parses the XML feed published by the RSS Server. Michael Teixeira.
+// RSS Client — subscribes to the feeds published by the RSS Server. Michael Teixeira.
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4080";
+const ROTATE_SECONDS = 8;
+
+interface FeedSummary {
+  id: string;
+  title: string;
+}
 
 interface RssItem {
   title: string;
@@ -61,16 +67,35 @@ function parseRss(xml: string): RssChannel {
 }
 
 export default function RssClientPage() {
+  const [feeds, setFeeds] = useState<FeedSummary[]>([]);
+  const [feedId, setFeedId] = useState<string | null>(null);
   const [channel, setChannel] = useState<RssChannel | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [fetchedAt, setFetchedAt] = useState<string | null>(null);
+  const [rotating, setRotating] = useState(false);
 
-  // No state is set before the first await, so this is safe to call straight
-  // from an effect without triggering a cascading re-render.
-  const loadFeed = useCallback(async () => {
+  // Discovers which feeds the server publishes, then subscribes to one.
+  // No state is set before the first await, so this is safe to call from
+  // an effect without triggering a cascading render.
+  const loadFeeds = useCallback(async () => {
     try {
-      const res = await fetch(`${API_URL}/api/rss`, { cache: "no-store" });
+      const res = await fetch(`${API_URL}/api/feeds`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`Server responded ${res.status}`);
+      const data: FeedSummary[] = await res.json();
+      setFeeds(data);
+      setFeedId((current) => current ?? data[0]?.id ?? null);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to reach the server");
+      setLoading(false);
+    }
+  }, []);
+
+  const loadChannel = useCallback(async (id: string | null) => {
+    try {
+      const url = id ? `${API_URL}/api/rss?feedId=${id}` : `${API_URL}/api/rss`;
+      const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(`Server responded ${res.status}`);
       setChannel(parseRss(await res.text()));
       setFetchedAt(new Date().toLocaleTimeString("en-AU"));
@@ -83,21 +108,34 @@ export default function RssClientPage() {
     }
   }, []);
 
-  // Manual refresh shows the pending state immediately; the initial load
-  // starts with `loading` already true from useState.
-  const handleRefresh = () => {
-    setLoading(true);
-    setError(null);
-    loadFeed();
-  };
+  useEffect(() => {
+    // Discovering the server's feeds is a subscription to an external system,
+    // which is what Effects are for. The lint rule flags any effect that
+    // transitively sets state; here that's unavoidable and intended.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadFeeds();
+  }, [loadFeeds]);
 
   useEffect(() => {
-    // Fetching from the API on mount is a genuine subscription to an external
-    // system, which is what Effects are for. The lint rule flags any effect
-    // that transitively sets state; here that's unavoidable and intended.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadFeed();
-  }, [loadFeed]);
+    if (feedId) loadChannel(feedId);
+  }, [feedId, loadChannel]);
+
+  // Cycles to the next published feed on a timer — the "rotate through feeds"
+  // behaviour a reader subscribed to several channels would show. The updater
+  // form reads the current feed without needing a ref.
+  useEffect(() => {
+    if (!rotating || feeds.length < 2) return;
+    const timer = setInterval(() => {
+      setFeedId((current) => {
+        const index = feeds.findIndex((feed) => feed.id === current);
+        return feeds[(index + 1) % feeds.length].id;
+      });
+    }, ROTATE_SECONDS * 1000);
+    return () => clearInterval(timer);
+  }, [rotating, feeds]);
+
+  const activeFeed = feeds.find((f) => f.id === feedId);
 
   return (
     <>
@@ -105,31 +143,77 @@ export default function RssClientPage() {
       <div className="mx-auto w-full max-w-5xl px-4 py-10">
         <h1 className="text-3xl font-bold text-foreground">RSS Client</h1>
         <p className="mt-2 max-w-2xl text-muted">
-          This page consumes the RSS Server&apos;s published XML feed the same
-          way any external reader would — fetching{" "}
+          Subscribes to the feeds published by the RSS Server, fetching{" "}
           <code className="rounded bg-accent-soft px-1 py-0.5 text-sm text-accent">
-            {API_URL}/api/rss
+            /api/rss
           </code>{" "}
-          and parsing it in the browser.
+          and parsing the XML in the browser — the same way any external reader
+          would.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        {feeds.length > 0 && (
+          <div className="mt-6">
+            <p id="feed-picker-label" className="text-xs font-medium text-muted">
+              Subscribed feed
+            </p>
+            <div
+              role="group"
+              aria-labelledby="feed-picker-label"
+              className="mt-2 flex flex-wrap gap-2"
+            >
+              {feeds.map((feed) => (
+                <button
+                  key={feed.id}
+                  type="button"
+                  aria-pressed={feed.id === feedId}
+                  onClick={() => setFeedId(feed.id)}
+                  className={`rounded-md border px-3 py-1.5 text-sm font-medium focus-ring ${
+                    feed.id === feedId
+                      ? "border-accent bg-accent-soft text-accent"
+                      : "border-border text-muted hover:text-foreground"
+                  }`}
+                >
+                  {feed.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={handleRefresh}
+            onClick={() => loadChannel(feedId)}
             disabled={loading}
             className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:opacity-90 disabled:opacity-50 focus-ring"
           >
-            {loading ? "Fetching…" : "Fetch feed"}
+            {loading ? "Fetching…" : "Refresh feed"}
           </button>
+
+          {feeds.length > 1 && (
+            <button
+              type="button"
+              aria-pressed={rotating}
+              onClick={() => setRotating((on) => !on)}
+              className={`rounded-md border px-4 py-2 text-sm font-medium focus-ring ${
+                rotating
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-border text-muted hover:text-foreground"
+              }`}
+            >
+              {rotating ? `Rotating every ${ROTATE_SECONDS}s` : "Auto-rotate feeds"}
+            </button>
+          )}
+
           <a
-            href={`${API_URL}/api/rss`}
+            href={feedId ? `${API_URL}/api/rss?feedId=${feedId}` : `${API_URL}/api/rss`}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded text-sm font-medium text-accent hover:underline focus-ring"
           >
             View raw XML →
           </a>
+
           {fetchedAt && (
             <span className="text-xs text-muted">Last fetched {fetchedAt}</span>
           )}
@@ -158,7 +242,7 @@ export default function RssClientPage() {
           <>
             <div className="mt-8 rounded-lg border border-border bg-surface p-4">
               <p className="text-xs font-medium uppercase tracking-wide text-accent">
-                Channel
+                Channel {activeFeed && `· ${feeds.indexOf(activeFeed) + 1} of ${feeds.length}`}
               </p>
               <h2 className="mt-1 text-xl font-semibold text-foreground">
                 {channel.title}
