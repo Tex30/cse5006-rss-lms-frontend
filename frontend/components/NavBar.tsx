@@ -14,6 +14,7 @@ const PRIMARY_LINKS = [
 ];
 
 const SECONDARY_LINKS = [
+  { href: "/admin", label: "Admin" },
   { href: "/status", label: "Server status" },
   { href: "/about", label: "About" },
   { href: "/settings", label: "Settings" },
