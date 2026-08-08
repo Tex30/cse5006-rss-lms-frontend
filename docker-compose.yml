@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rss-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rssuser
+      POSTGRES_PASSWORD: rsspassword
+      POSTGRES_DB: rssdb
+    ports:
+      # Host 5433 (not 5432) to avoid clashing with any Postgres already
+      # running on the host machine.
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Compose waits on this before starting the api, so the api never
+      # races a database that has started but isn't accepting connections yet.
+      test: ["CMD-SHELL", "pg_isready -U rssuser -d rssdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One-shot container: applies migrations and seeds the database, then exits.
+  # The api waits for this to finish successfully before it starts, so the
+  # server never serves requests against an un-migrated schema.
+  migrate:
+    build:
+      context: ./api
+      target: migrator
+    container_name: rss-migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://rssuser:rsspassword@postgres:5432/rssdb?schema=public
+    restart: "no"
+
+  api:
+    build: ./api
+    container_name: rss-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://rssuser:rsspassword@postgres:5432/rssdb?schema=public
+    ports:
+      - "4080:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked in at build time: NEXT_PUBLIC_* vars are inlined into the
+        # client bundle, so they can't be supplied at runtime.
+        NEXT_PUBLIC_API_URL: http://localhost:4080
+    container_name: rss-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      # Server-side rendering talks to the api over the compose network;
+      # the browser uses NEXT_PUBLIC_API_URL above instead.
+      INTERNAL_API_URL: http://api:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4080
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:

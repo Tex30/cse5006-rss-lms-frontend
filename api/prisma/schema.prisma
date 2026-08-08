@@ -1,0 +1,68 @@
+// Prisma schema for the CSE5006 RSS Server. Michael Teixeira.
+//
+// Models an RSS channel (Feed) containing many entries (Post), mirroring the
+// structure of the RSS 2.0 spec itself: a <channel> holds many <item> elements.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// An RSS channel. One Feed publishes many Posts.
+model Feed {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  link        String
+  language    String   @default("en-au")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  posts Post[]
+
+  @@map("feeds")
+}
+
+/// A single entry within a Feed — one <item> in the published RSS document.
+model Post {
+  id          String   @id @default(uuid())
+  title       String
+  author      String
+  description String
+  content     String?
+  link        String
+  imageUrl    String?
+  category    String?
+  /// Stable per-item identifier. Unique so repeated ingestion upserts
+  /// rather than duplicating the same entry.
+  guid        String   @unique
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  feedId String
+  feed   Feed   @relation(fields: [feedId], references: [id], onDelete: Cascade)
+
+  @@index([feedId])
+  @@index([publishedAt])
+  @@map("posts")
+}
+
+/// Per-request audit row backing the /count operational endpoint.
+/// Persisted rather than counted in memory so usage figures survive a
+/// container restart — and so Assessment 3's dashboard/reporting features
+/// have real data to aggregate.
+model RequestLog {
+  id        String   @id @default(uuid())
+  path      String
+  method    String
+  status    Int
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("request_logs")
+}
