@@ -50,6 +50,15 @@ services:
       DATABASE_URL: postgresql://rssuser:rsspassword@postgres:5432/rssdb?schema=public
     ports:
       - "4080:3000"
+    healthcheck:
+      # Uses the API's own /health endpoint, so `docker compose ps` reports
+      # whether the service can actually reach the database — not merely
+      # whether the process is alive.
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   frontend:
     build:

@@ -54,11 +54,20 @@ export default async function HomePage() {
             View all →
           </Link>
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {latestPosts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
+        {latestPosts.length === 0 ? (
+          <div className="mt-4 rounded-lg border border-border bg-surface p-8 text-center">
+            <p className="font-medium text-foreground">No posts to show</p>
+            <p className="mt-1 text-sm text-muted">
+              The database is empty, or the RSS Server could not be reached.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {latestPosts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="mx-auto w-full max-w-5xl px-4 pb-16">
