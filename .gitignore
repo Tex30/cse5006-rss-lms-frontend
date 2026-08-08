@@ -1,28 +1,29 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
-/node_modules
-/.pnp
+node_modules/
+.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
 
 # next.js
-/.next/
-/out/
+.next/
+out/
+build/
+next-env.d.ts
 
 # production
-/build
+dist/
+
+# env
+.env
+.env.*
+!.env.example
+
+# prisma generated client
+**/generated/
 
 # misc
 .DS_Store
 *.pem
+*.tsbuildinfo
 
 # debug
 npm-debug.log*
@@ -30,16 +31,14 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# editor
+.vscode/
+.idea/
 
-# vercel
-.vercel
-
-# personal recording notes — not part of the submitted repo
+# personal notes — not part of the submitted repo
 docs/video-script.md
 docs/understanding-the-project.md
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# next.js agent files
+AGENTS.md
+CLAUDE.md
