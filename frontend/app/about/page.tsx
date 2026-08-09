@@ -59,15 +59,16 @@ export default function AboutPage() {
         <section className="mt-8 rounded-lg border border-border bg-surface p-5">
           <h2 className="text-lg font-semibold text-foreground">Video walkthrough</h2>
           <p className="mt-1 text-sm text-muted">
-            A short video showing how to use RSS Hub.
+            A walkthrough of the RSS Server, its API and database, the RSS
+            Client, and the application running in Docker.
           </p>
           <div className="mt-3 aspect-video overflow-hidden rounded-md border border-border">
             <iframe
-              src="https://drive.google.com/file/d/1H3Z1hsXanVGnL1bMGgrF0sW3QLsIre-Z/preview"
+              src="https://drive.google.com/file/d/1lQQmRoj1Sg2Mz3ckhsdG8m30DvA8neuf/preview"
               className="h-full w-full"
               allow="autoplay"
               allowFullScreen
-              title="RSS Hub walkthrough video"
+              title="RSS Hub — Assessment 2 walkthrough video"
             />
           </div>
         </section>
