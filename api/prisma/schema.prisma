@@ -22,7 +22,8 @@ model Feed {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  posts Post[]
+  posts       Post[]
+  requestLogs RequestLog[]
 
   @@map("feeds")
 }
@@ -52,10 +53,9 @@ model Post {
   @@map("posts")
 }
 
-/// Per-request audit row backing the /count operational endpoint.
+/// Per-request audit row backing the /count and /api/metrics endpoints.
 /// Persisted rather than counted in memory so usage figures survive a
-/// container restart — and so Assessment 3's dashboard/reporting features
-/// have real data to aggregate.
+/// container restart, and so the dashboard has real data to aggregate.
 model RequestLog {
   id        String   @id @default(uuid())
   path      String
@@ -63,6 +63,56 @@ model RequestLog {
   status    Int
   createdAt DateTime @default(now())
 
+  /// Which feed the request concerned, where it concerned one. Nullable
+  /// because plenty of requests (health, count, the post list) aren't
+  /// feed-specific. SetNull rather than Cascade so deleting a feed doesn't
+  /// erase the history of it having been served.
+  feedId String?
+  feed   Feed?   @relation(fields: [feedId], references: [id], onDelete: SetNull)
+
+  /// Stable per-caller identifier, used for per-client and unique-client
+  /// counts. Derived from an X-Client-Id header when the caller supplies one,
+  /// otherwise a hash of the IP and user agent — hashed rather than stored
+  /// raw, since an IP address is personal data.
+  ///
+  /// Defaults to "unknown" so the column could be added to a table that
+  /// already had rows, and so a request that somehow can't be attributed is
+  /// still counted rather than dropped.
+  clientId String @default("unknown")
+
+  userAgent String?
+
+  /// Server-side handling time. Makes load-test results verifiable from the
+  /// dashboard rather than only from JMeter's own output.
+  durationMs Int?
+
   @@index([createdAt])
+  @@index([feedId])
+  @@index([clientId])
   @@map("request_logs")
+}
+
+/// Point-in-time rollup of the metrics the dashboard reports on.
+///
+/// The raw RequestLog rows are the source of truth, but aggregating thousands
+/// of them on every dashboard load is wasteful, and the raw log is expected to
+/// be pruned eventually. Snapshots keep the historical trend cheap to read and
+/// durable beyond the retention of the rows they were computed from.
+model MetricSnapshot {
+  id            String   @id @default(uuid())
+  capturedAt    DateTime @default(now())
+  totalRequests Int
+  uniqueClients Int
+  feedCount     Int
+  postCount     Int
+  errorCount    Int
+  avgDurationMs Int?
+
+  /// Keyed breakdowns stored as JSON — the shape varies with how many feeds
+  /// and clients exist, which doesn't map cleanly onto fixed columns.
+  perFeed   Json
+  perClient Json
+
+  @@index([capturedAt])
+  @@map("metric_snapshots")
 }
