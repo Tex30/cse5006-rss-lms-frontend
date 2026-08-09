@@ -1,4 +1,5 @@
 // CRUD endpoints for RSS posts. Michael Teixeira.
+import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { corsHeaders, jsonResponse, errorResponse } from "@/lib/api-helpers";
@@ -67,9 +68,12 @@ export async function POST(request: NextRequest) {
         link,
         imageUrl: imageUrl ?? null,
         category: category ?? null,
-        // Stable identifier for this item, per the RSS spec. Generated here so
-        // re-ingesting the same item updates it instead of duplicating it.
-        guid: body.guid ?? `${feedId}-${Date.now()}`,
+        // Stable identifier for this item, per the RSS spec. A caller ingesting
+        // an external feed supplies the source's own guid so re-ingesting
+        // updates rather than duplicates; otherwise a random one is generated.
+        // Deliberately not timestamp-based — two posts created in the same
+        // millisecond would collide on the unique constraint.
+        guid: body.guid ?? randomUUID(),
         feedId,
       },
     });
