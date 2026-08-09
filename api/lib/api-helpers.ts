@@ -1,23 +1,51 @@
 // Shared API helpers: CORS, JSON responses and request logging. Michael Teixeira.
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { deriveClientId, extractUserAgent } from "@/lib/client-identity";
 
 // The frontend runs on a different origin (port 3000) to this API (port 4080),
 // so every response needs CORS headers or the browser blocks it.
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Id",
 };
 
+/** Extra context a route can attach to its log entry. */
+export interface LogContext {
+  /** The feed this request concerned, where it concerned one. */
+  feedId?: string | null;
+  /** Handler start time from `Date.now()`, used to record duration. */
+  startedAt?: number;
+}
+
 /**
- * Records one request against the RequestLog table, backing the /count
- * endpoint. Deliberately fire-and-forget: a logging failure must never turn a
- * successful API call into an error, so it swallows its own exceptions.
+ * Records one request against the RequestLog table, backing /count and the
+ * dashboard metrics.
+ *
+ * Deliberately fire-and-forget: a logging failure must never turn a successful
+ * API call into an error, so it swallows its own exceptions. Callers do not
+ * await it.
  */
-export function logRequest(path: string, method: string, status: number): void {
+export function logRequest(
+  request: NextRequest,
+  status: number,
+  context: LogContext = {}
+): void {
+  const { feedId = null, startedAt } = context;
+
   prisma.requestLog
-    .create({ data: { path, method, status } })
+    .create({
+      data: {
+        path: request.nextUrl.pathname,
+        method: request.method,
+        status,
+        clientId: deriveClientId(request),
+        userAgent: extractUserAgent(request),
+        feedId,
+        durationMs: startedAt ? Date.now() - startedAt : null,
+      },
+    })
     .catch((error) => console.error("Failed to log request:", error));
 }
 
@@ -25,10 +53,10 @@ export function logRequest(path: string, method: string, status: number): void {
 export function jsonResponse(
   body: unknown,
   status: number,
-  path: string,
-  method: string
+  request: NextRequest,
+  context: LogContext = {}
 ) {
-  logRequest(path, method, status);
+  logRequest(request, status, context);
   return NextResponse.json(body, { status, headers: corsHeaders });
 }
 
@@ -36,9 +64,9 @@ export function jsonResponse(
 export function errorResponse(
   message: string,
   status: number,
-  path: string,
-  method: string
+  request: NextRequest,
+  context: LogContext = {}
 ) {
-  logRequest(path, method, status);
+  logRequest(request, status, context);
   return NextResponse.json({ error: message }, { status, headers: corsHeaders });
 }

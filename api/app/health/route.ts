@@ -3,7 +3,7 @@
 // Actually queries the database rather than returning a hardcoded "ok" — a
 // healthcheck that cannot fail tells you nothing. Returns 503 when the
 // database is unreachable so orchestrators can act on it.
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { corsHeaders, logRequest } from "@/lib/api-helpers";
 
@@ -11,13 +11,11 @@ import { corsHeaders, logRequest } from "@/lib/api-helpers";
 // evaluated or cached at build time.
 export const dynamic = "force-dynamic";
 
-const PATH = "/health";
-
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: corsHeaders });
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const startedAt = Date.now();
 
   try {
@@ -31,7 +29,7 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     };
 
-    logRequest(PATH, "GET", 200);
+    logRequest(request, 200, { startedAt });
     return NextResponse.json(body, { status: 200, headers: corsHeaders });
   } catch (error) {
     console.error("Healthcheck failed:", error);

@@ -8,8 +8,6 @@ import { corsHeaders, jsonResponse, errorResponse } from "@/lib/api-helpers";
 // evaluated or cached at build time.
 export const dynamic = "force-dynamic";
 
-const PATH = "/api/posts";
-
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: corsHeaders });
 }
@@ -17,6 +15,7 @@ export async function OPTIONS() {
 // GET /api/posts          -> all posts, newest first
 // GET /api/posts?id=<id>  -> a single post
 export async function GET(request: NextRequest) {
+  const startedAt = Date.now();
   try {
     const id = request.nextUrl.searchParams.get("id");
 
@@ -25,23 +24,25 @@ export async function GET(request: NextRequest) {
         where: { id },
         include: { feed: true },
       });
-      if (!post) return errorResponse("Post not found", 404, PATH, "GET");
-      return jsonResponse(post, 200, PATH, "GET");
+      if (!post) return errorResponse("Post not found", 404, request, { startedAt });
+      // Fetching one post is attributable to its feed; listing them all is not.
+      return jsonResponse(post, 200, request, { feedId: post.feedId, startedAt });
     }
 
     const posts = await prisma.post.findMany({
       orderBy: { publishedAt: "desc" },
       include: { feed: { select: { id: true, title: true } } },
     });
-    return jsonResponse(posts, 200, PATH, "GET");
+    return jsonResponse(posts, 200, request, { startedAt });
   } catch (error) {
     console.error("GET /api/posts failed:", error);
-    return errorResponse("Internal server error", 500, PATH, "GET");
+    return errorResponse("Internal server error", 500, request, { startedAt });
   }
 }
 
 // POST /api/posts -> create a post
 export async function POST(request: NextRequest) {
+  const startedAt = Date.now();
   try {
     const body = await request.json();
     const { title, author, description, content, link, imageUrl, category, feedId } =
@@ -51,13 +52,13 @@ export async function POST(request: NextRequest) {
       return errorResponse(
         "title, author, description, link and feedId are required",
         400,
-        PATH,
-        "POST"
+        request,
+        { startedAt }
       );
     }
 
     const feed = await prisma.feed.findUnique({ where: { id: feedId } });
-    if (!feed) return errorResponse("Feed not found", 400, PATH, "POST");
+    if (!feed) return errorResponse("Feed not found", 400, request, { startedAt });
 
     const post = await prisma.post.create({
       data: {
@@ -78,21 +79,23 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return jsonResponse(post, 201, PATH, "POST");
+    return jsonResponse(post, 201, request, { feedId, startedAt });
   } catch (error) {
     console.error("POST /api/posts failed:", error);
-    return errorResponse("Invalid request body", 400, PATH, "POST");
+    return errorResponse("Invalid request body", 400, request, { startedAt });
   }
 }
 
 // PATCH /api/posts?id=<id> -> partial update
 export async function PATCH(request: NextRequest) {
+  const startedAt = Date.now();
   try {
     const id = request.nextUrl.searchParams.get("id");
-    if (!id) return errorResponse("Query parameter 'id' is required", 400, PATH, "PATCH");
+    if (!id)
+      return errorResponse("Query parameter 'id' is required", 400, request, { startedAt });
 
     const existing = await prisma.post.findUnique({ where: { id } });
-    if (!existing) return errorResponse("Post not found", 404, PATH, "PATCH");
+    if (!existing) return errorResponse("Post not found", 404, request, { startedAt });
 
     const body = await request.json();
     // Only copy across fields actually supplied, so a PATCH never blanks a
@@ -110,26 +113,31 @@ export async function PATCH(request: NextRequest) {
       },
     });
 
-    return jsonResponse(updated, 200, PATH, "PATCH");
+    return jsonResponse(updated, 200, request, { feedId: existing.feedId, startedAt });
   } catch (error) {
     console.error("PATCH /api/posts failed:", error);
-    return errorResponse("Invalid request body", 400, PATH, "PATCH");
+    return errorResponse("Invalid request body", 400, request, { startedAt });
   }
 }
 
 // DELETE /api/posts?id=<id>
 export async function DELETE(request: NextRequest) {
+  const startedAt = Date.now();
   try {
     const id = request.nextUrl.searchParams.get("id");
-    if (!id) return errorResponse("Query parameter 'id' is required", 400, PATH, "DELETE");
+    if (!id)
+      return errorResponse("Query parameter 'id' is required", 400, request, { startedAt });
 
     const existing = await prisma.post.findUnique({ where: { id } });
-    if (!existing) return errorResponse("Post not found", 404, PATH, "DELETE");
+    if (!existing) return errorResponse("Post not found", 404, request, { startedAt });
 
     await prisma.post.delete({ where: { id } });
-    return jsonResponse({ deleted: id }, 200, PATH, "DELETE");
+    return jsonResponse({ deleted: id }, 200, request, {
+      feedId: existing.feedId,
+      startedAt,
+    });
   } catch (error) {
     console.error("DELETE /api/posts failed:", error);
-    return errorResponse("Internal server error", 500, PATH, "DELETE");
+    return errorResponse("Internal server error", 500, request, { startedAt });
   }
 }

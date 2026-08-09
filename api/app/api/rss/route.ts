@@ -11,8 +11,6 @@ import { corsHeaders, logRequest } from "@/lib/api-helpers";
 // evaluated or cached at build time.
 export const dynamic = "force-dynamic";
 
-const PATH = "/api/rss";
-
 /**
  * Escapes the five XML predefined entities. Without this, a post title
  * containing & or < produces a malformed document that readers reject.
@@ -33,6 +31,7 @@ export async function OPTIONS() {
 // GET /api/rss              -> every post, across all feeds
 // GET /api/rss?feedId=<id>  -> a single feed's posts
 export async function GET(request: NextRequest) {
+  const startedAt = Date.now();
   try {
     const feedId = request.nextUrl.searchParams.get("feedId");
 
@@ -41,7 +40,7 @@ export async function GET(request: NextRequest) {
       : await prisma.feed.findFirst({ orderBy: { createdAt: "asc" } });
 
     if (!feed) {
-      logRequest(PATH, "GET", 404);
+      logRequest(request, 404, { startedAt });
       return new NextResponse("No feed found", {
         status: 404,
         headers: corsHeaders,
@@ -88,7 +87,9 @@ ${items}
   </channel>
 </rss>`;
 
-    logRequest(PATH, "GET", 200);
+    // This is the request most worth attributing: it's a client actually
+    // consuming a feed, which is what "requests per feed" is measuring.
+    logRequest(request, 200, { feedId: feed.id, startedAt });
     return new NextResponse(xml, {
       status: 200,
       headers: {
@@ -98,6 +99,7 @@ ${items}
     });
   } catch (error) {
     console.error("GET /api/rss failed:", error);
+    logRequest(request, 500, { startedAt });
     return new NextResponse("Internal server error", {
       status: 500,
       headers: corsHeaders,

@@ -3,7 +3,7 @@
 // Counts are read from the RequestLog table rather than an in-memory counter,
 // so the figures survive a container restart and give Assessment 3's reporting
 // features real data to aggregate.
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { corsHeaders, logRequest } from "@/lib/api-helpers";
 
@@ -11,13 +11,12 @@ import { corsHeaders, logRequest } from "@/lib/api-helpers";
 // evaluated or cached at build time.
 export const dynamic = "force-dynamic";
 
-const PATH = "/count";
-
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: corsHeaders });
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const startedAt = Date.now();
   try {
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
@@ -46,7 +45,7 @@ export async function GET() {
       timestamp: new Date().toISOString(),
     };
 
-    logRequest(PATH, "GET", 200);
+    logRequest(request, 200, { startedAt });
     return NextResponse.json(body, { status: 200, headers: corsHeaders });
   } catch (error) {
     console.error("GET /count failed:", error);
