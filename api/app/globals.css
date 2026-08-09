@@ -1,12 +1,32 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --surface: #f4f4f5;
+  --muted: #52525b;
+  --border: #d4d4d8;
+  --border-subtle: #e4e4e7;
+  --accent: #2563eb;
+  --method-get: #1d4ed8;
+  --method-post: #15803d;
+  --method-patch: #b45309;
+  --method-delete: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --surface: #18181b;
+    --muted: #a1a1aa;
+    --border: #3f3f46;
+    --border-subtle: #27272a;
+    --accent: #60a5fa;
+    /* Lighter method colours so they stay legible against a near-black
+       background — the light-mode shades fail contrast here. */
+    --method-get: #60a5fa;
+    --method-post: #4ade80;
+    --method-patch: #fbbf24;
+    --method-delete: #f87171;
   }
 }
 

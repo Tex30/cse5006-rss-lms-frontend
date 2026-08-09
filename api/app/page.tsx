@@ -25,10 +25,10 @@ const ENDPOINTS = [
 ];
 
 const METHOD_COLOURS: Record<string, string> = {
-  GET: "#2563eb",
-  POST: "#16a34a",
-  PATCH: "#d97706",
-  DELETE: "#dc2626",
+  GET: "var(--method-get)",
+  POST: "var(--method-post)",
+  PATCH: "var(--method-patch)",
+  DELETE: "var(--method-delete)",
 };
 
 export default async function ApiLandingPage() {
@@ -48,7 +48,7 @@ export default async function ApiLandingPage() {
       }}
     >
       <h1 style={{ marginBottom: "0.25rem" }}>RSS Server API</h1>
-      <p style={{ color: "#555", marginTop: 0 }}>
+      <p style={{ color: "var(--muted)", marginTop: 0 }}>
         CSE5006 Assessment 2 — Michael Teixeira (23358037)
       </p>
       <p>
@@ -59,7 +59,7 @@ export default async function ApiLandingPage() {
       <h2>Endpoints</h2>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
-          <tr style={{ textAlign: "left", borderBottom: "2px solid #ddd" }}>
+          <tr style={{ textAlign: "left", borderBottom: "2px solid var(--border)" }}>
             <th style={{ padding: "0.5rem 0.5rem 0.5rem 0" }}>Method</th>
             <th style={{ padding: "0.5rem" }}>Path</th>
             <th style={{ padding: "0.5rem" }}>Purpose</th>
@@ -69,7 +69,7 @@ export default async function ApiLandingPage() {
           {ENDPOINTS.map((endpoint) => (
             <tr
               key={endpoint.method + endpoint.path}
-              style={{ borderBottom: "1px solid #eee" }}
+              style={{ borderBottom: "1px solid var(--border-subtle)" }}
             >
               <td style={{ padding: "0.5rem 0.5rem 0.5rem 0" }}>
                 <code
@@ -84,7 +84,7 @@ export default async function ApiLandingPage() {
               <td style={{ padding: "0.5rem" }}>
                 <code>{endpoint.path}</code>
               </td>
-              <td style={{ padding: "0.5rem", color: "#555" }}>
+              <td style={{ padding: "0.5rem", color: "var(--muted)" }}>
                 {endpoint.purpose}
               </td>
             </tr>
@@ -96,10 +96,13 @@ export default async function ApiLandingPage() {
       <p>curl:</p>
       <pre
         style={{
-          background: "#f5f5f5",
+          background: "var(--surface)",
+          color: "var(--foreground)",
+          border: "1px solid var(--border-subtle)",
           padding: "1rem",
           borderRadius: "6px",
           overflowX: "auto",
+          fontSize: "0.85rem",
         }}
       >
         <code>{`curl ${baseUrl}/api/posts
@@ -114,10 +117,13 @@ curl -X POST ${baseUrl}/api/posts \\
       <p>PowerShell:</p>
       <pre
         style={{
-          background: "#f5f5f5",
+          background: "var(--surface)",
+          color: "var(--foreground)",
+          border: "1px solid var(--border-subtle)",
           padding: "1rem",
           borderRadius: "6px",
           overflowX: "auto",
+          fontSize: "0.85rem",
         }}
       >
         <code>{`Invoke-RestMethod -Uri "${baseUrl}/api/posts" -Method Get
@@ -126,7 +132,12 @@ Invoke-RestMethod -Uri "${baseUrl}/health" -Method Get`}</code>
 
       <h2>Feed output</h2>
       <p>
-        <a href={`${baseUrl}/api/rss`}>{baseUrl}/api/rss</a> serves the database
+        {/* globals.css sets `a { color: inherit }`, so links need an explicit
+            colour to read as links. */}
+        <a href={`${baseUrl}/api/rss`} style={{ color: "var(--accent)", textDecoration: "underline" }}>
+          {baseUrl}/api/rss
+        </a>{" "}
+        serves the database
         as an RSS 2.0 document with{" "}
         <code>Content-Type: application/rss+xml</code>, consumable by any
         standard feed reader.

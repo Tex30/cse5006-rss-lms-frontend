@@ -45,13 +45,17 @@ Then open:
 | URL | What it is |
 |---|---|
 | http://localhost:3000 | Frontend |
-| http://localhost:3000/rss-client | RSS Client — parses the published feed |
+| http://localhost:3000/feeds | Posts served from the database |
+| http://localhost:3000/admin | Create, edit and delete posts |
+| http://localhost:3000/rss-client | RSS Client — subscribes to the published feeds |
 | http://localhost:3000/status | Live `/health` and `/count` output |
+| http://localhost:4080 | API documentation |
 | http://localhost:4080/api/rss | Raw RSS 2.0 XML |
 | http://localhost:4080/health | Healthcheck |
 | http://localhost:4080/count | Usage statistics |
 
-The database is migrated and seeded automatically on first start.
+The database is migrated and seeded automatically on first start, with two
+feeds so the RSS Client has more than one channel to subscribe to.
 
 ```bash
 docker compose ps          # container status
@@ -75,7 +79,8 @@ Base URL `http://localhost:4080`.
 | POST | `/api/feeds` | Create a feed | 201 |
 | PATCH | `/api/feeds?id=<id>` | Partial update | 200 / 404 |
 | DELETE | `/api/feeds?id=<id>` | Delete a feed and its posts | 200 / 404 |
-| GET | `/api/rss` | RSS 2.0 XML document | 200 |
+| GET | `/api/rss` | RSS 2.0 XML for the first feed | 200 |
+| GET | `/api/rss?feedId=<id>` | RSS 2.0 XML for a specific feed | 200 / 404 |
 | GET | `/health` | Healthcheck (queries the database) | 200 / 503 |
 | GET | `/count` | Request counts and feed statistics | 200 |
 
