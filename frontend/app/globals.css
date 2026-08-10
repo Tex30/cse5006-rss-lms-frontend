@@ -10,6 +10,17 @@
   --accent: #4f46e5;
   --accent-foreground: #ffffff;
   --accent-soft: #eef0fe;
+
+  /* Chart marks. Separate from the UI accent because a colour that reads well
+     as a button does not necessarily pass the contrast and colour-vision
+     checks required of a data mark. These values were validated against this
+     app's own surfaces, per mode. */
+  --chart-series: #4f46e5;
+  --chart-track: #eceafd;
+  --chart-error: #d03b3b;
+  --chart-good: #0ca30c;
+  --chart-warning: #b57400;
+  --chart-grid: #e2e4ea;
 }
 
 :root[data-theme="dark"] {
@@ -21,6 +32,15 @@
   --accent: #818cf8;
   --accent-foreground: #0f1115;
   --accent-soft: #23263a;
+
+  /* Stepped for the dark surface rather than flipped: the light series colour
+     sits too pale here, and the light warning is invisible on it. */
+  --chart-series: #6366f1;
+  --chart-track: #262a3d;
+  --chart-error: #d03b3b;
+  --chart-good: #0ca30c;
+  --chart-warning: #fab219;
+  --chart-grid: #2a2e38;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -33,6 +53,13 @@
     --accent: #818cf8;
     --accent-foreground: #0f1115;
     --accent-soft: #23263a;
+
+    --chart-series: #6366f1;
+    --chart-track: #262a3d;
+    --chart-error: #d03b3b;
+    --chart-good: #0ca30c;
+    --chart-warning: #fab219;
+    --chart-grid: #2a2e38;
   }
 }
 
