@@ -4,6 +4,7 @@
 // GET /api/metrics (live, for the dashboard) and POST /api/metrics/snapshot
 // (stored, for the historical trend) without duplicating any SQL.
 import { prisma } from "@/lib/prisma";
+import { SIMULATED_CLIENT_PREFIX } from "@/lib/simulation";
 
 /** A feed is considered stale if nothing has been published to it recently. */
 const STALE_FEED_DAYS = 7;
@@ -26,6 +27,8 @@ export interface Metrics {
     requests: number;
     requestsLast24h: number;
     uniqueClients: number;
+    /** How many of those clients are generated rather than real callers. */
+    simulatedClients: number;
     feeds: number;
     posts: number;
     errors: number;
@@ -173,6 +176,11 @@ export async function collectMetrics(): Promise<Metrics> {
       requests: totalRequests,
       requestsLast24h,
       uniqueClients: distinctClients.length,
+      // Counted from the full distinct list, not from requestsPerClient — that
+      // is capped at the top ten and would undercount.
+      simulatedClients: distinctClients.filter((row) =>
+        row.clientId.startsWith(SIMULATED_CLIENT_PREFIX)
+      ).length,
       feeds: feeds.length,
       posts: postCount,
       errors: errorCount,

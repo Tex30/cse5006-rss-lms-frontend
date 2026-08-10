@@ -21,14 +21,16 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../app/generated/prisma/client";
+import {
+  SIMULATED_CLIENT_PREFIX,
+  SIMULATED_SOURCE,
+} from "../lib/simulation";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-const SIM_CLIENT_PREFIX = "sim_";
 const SIM_USER_AGENT = "SimulatedClient/1.0 (CSE5006 traffic generator)";
-const SIM_SOURCE = "simulated";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -192,7 +194,7 @@ const PROFILES: ClientProfile[] = [
 interface Options {
   days: number;
   requests: number;
-  clear: boolean;
+  /** Clear existing simulated rows and stop, generating nothing. */
   clearOnly: boolean;
   seed: number;
 }
@@ -205,14 +207,10 @@ function parseArgs(argv: string[]): Options {
     return Number.isFinite(value) && value > 0 ? Math.trunc(value) : fallback;
   };
 
-  const clearOnly = argv.includes("--clear");
   return {
     days: flag("days", 14),
     requests: flag("requests", 2500),
-    // A regenerate always clears first, otherwise repeated runs stack history
-    // on top of itself and the totals stop meaning anything.
-    clear: true,
-    clearOnly,
+    clearOnly: argv.includes("--clear"),
     seed: flag("seed", 20260810),
   };
 }
@@ -246,9 +244,9 @@ function jitterDuration(
 async function removeSimulatedRows(): Promise<void> {
   const [logs, snapshots] = await Promise.all([
     prisma.requestLog.deleteMany({
-      where: { clientId: { startsWith: SIM_CLIENT_PREFIX } },
+      where: { clientId: { startsWith: SIMULATED_CLIENT_PREFIX } },
     }),
-    prisma.metricSnapshot.deleteMany({ where: { source: SIM_SOURCE } }),
+    prisma.metricSnapshot.deleteMany({ where: { source: SIMULATED_SOURCE } }),
   ]);
   console.log(
     `Cleared ${logs.count} simulated request logs and ${snapshots.count} simulated snapshots.`
@@ -309,7 +307,7 @@ async function backfillSnapshots(days: number, now: number): Promise<number> {
     await prisma.metricSnapshot.create({
       data: {
         capturedAt,
-        source: SIM_SOURCE,
+        source: SIMULATED_SOURCE,
         totalRequests: total,
         uniqueClients: clients.length,
         feedCount: feeds,
@@ -397,7 +395,7 @@ async function main(): Promise<void> {
       path: endpoint.path,
       method: endpoint.method,
       status: isError ? endpoint.errorStatus : endpoint.successStatus,
-      clientId: `${SIM_CLIENT_PREFIX}${profile.name}_${instance}`,
+      clientId: `${SIMULATED_CLIENT_PREFIX}${profile.name}_${instance}`,
       userAgent: SIM_USER_AGENT,
       // A failed request often never resolved a feed, which is why it failed.
       feedId: isError && endpoint.errorStatus === 404 ? null : feedId,
