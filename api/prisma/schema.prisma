@@ -108,6 +108,12 @@ model MetricSnapshot {
   errorCount    Int
   avgDurationMs Int?
 
+  /// "live" for snapshots captured from real traffic, "simulated" for ones
+  /// backfilled by scripts/simulate-traffic.ts. Recorded so simulated history
+  /// is labelled in the data itself and can be removed without touching real
+  /// captures.
+  source String @default("live")
+
   /// Keyed breakdowns stored as JSON — the shape varies with how many feeds
   /// and clients exist, which doesn't map cleanly onto fixed columns.
   perFeed   Json

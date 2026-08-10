@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "simulate": "tsx scripts/simulate-traffic.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
