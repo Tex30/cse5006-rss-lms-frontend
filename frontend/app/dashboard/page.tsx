@@ -9,6 +9,12 @@
 import { useCallback, useEffect, useState } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import StatTile, { type Tone } from "@/components/dashboard/StatTile";
+import ChartCard from "@/components/dashboard/ChartCard";
+import BarList, { BarTable, type BarDatum } from "@/components/dashboard/BarList";
+import HourlyRequestsChart from "@/components/dashboard/HourlyRequestsChart";
+import AlertsPanel from "@/components/dashboard/AlertsPanel";
+import FeedStatusTable from "@/components/dashboard/FeedStatusTable";
+import RecentPosts from "@/components/dashboard/RecentPosts";
 import {
   getAlerts,
   getMetrics,
@@ -77,6 +83,35 @@ export default function DashboardPage() {
 
   const simulatedClients = totals?.simulatedClients ?? 0;
   const problems = (alerts?.counts.error ?? 0) + (alerts?.counts.warning ?? 0);
+
+  const feedBars: BarDatum[] =
+    metrics?.requestsPerFeed.map((row) => ({
+      key: row.feedId,
+      label: row.title,
+      value: row.count,
+    })) ?? [];
+
+  const clientBars: BarDatum[] =
+    metrics?.requestsPerClient.map((row) => ({
+      key: row.clientId,
+      label: row.clientId,
+      value: row.count,
+      meta: `Last seen ${new Date(row.lastSeen).toLocaleString("en-AU")}`,
+    })) ?? [];
+
+  const pathBars: BarDatum[] =
+    metrics?.requestsPerPath.map((row) => ({
+      key: row.path,
+      label: row.path,
+      value: row.count,
+    })) ?? [];
+
+  const authorBars: BarDatum[] =
+    metrics?.content.topAuthors.map((row) => ({
+      key: row.author,
+      label: row.author,
+      value: row.count,
+    })) ?? [];
 
   return (
     <>
@@ -221,6 +256,126 @@ export default function DashboardPage() {
                   hint="Items across all feeds"
                 />
               </div>
+            </section>
+
+            <section aria-label="Traffic" className="mt-4">
+              <ChartCard
+                title="Requests over the last 24 hours"
+                subtitle="Hourly, split by outcome. Failed requests are drawn at a minimum height so a single failure stays visible; exact counts are in the table."
+                legend={[
+                  { label: "Successful", color: "var(--chart-series)" },
+                  { label: "Failed", color: "var(--chart-error)" },
+                ]}
+                table={
+                  <>
+                    <thead>
+                      <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted">
+                        <th scope="col" className="pb-2 pr-3 font-medium">
+                          Hour
+                        </th>
+                        <th scope="col" className="pb-2 pr-3 text-right font-medium">
+                          Requests
+                        </th>
+                        <th scope="col" className="pb-2 text-right font-medium">
+                          Failed
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {metrics.requestsOverTime.map((bucket) => (
+                        <tr
+                          key={bucket.hour}
+                          className="border-b border-border last:border-0"
+                        >
+                          <th
+                            scope="row"
+                            className="py-2 pr-3 text-left font-normal text-foreground"
+                          >
+                            {new Date(bucket.hour).toLocaleString("en-AU", {
+                              hour: "numeric",
+                              hour12: true,
+                              day: "numeric",
+                              month: "short",
+                            })}
+                          </th>
+                          <td className="py-2 pr-3 text-right tabular-nums text-foreground">
+                            {bucket.count.toLocaleString("en-AU")}
+                          </td>
+                          <td className="py-2 text-right tabular-nums text-foreground">
+                            {bucket.errors}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </>
+                }
+              >
+                <HourlyRequestsChart data={metrics.requestsOverTime} />
+              </ChartCard>
+            </section>
+
+            {/* Two explicit columns rather than a flowing grid: the cards have
+                very different heights, and letting them flow leaves a column
+                of dead space under the shortest one. */}
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+              <div className="space-y-4">
+                <ChartCard
+                  title="Requests per feed"
+                  subtitle="Which channels subscribers actually read."
+                  table={<BarTable data={feedBars} categoryHeading="Feed" />}
+                >
+                  <BarList
+                    data={feedBars}
+                    emptyMessage="No feed-scoped requests yet."
+                  />
+                </ChartCard>
+
+                <ChartCard
+                  title="Posts per author"
+                  subtitle="Who is publishing into the feeds."
+                  table={
+                    <BarTable
+                      data={authorBars}
+                      categoryHeading="Author"
+                      valueHeading="Posts"
+                    />
+                  }
+                >
+                  <BarList
+                    data={authorBars}
+                    unit="posts"
+                    emptyMessage="No posts published yet."
+                  />
+                </ChartCard>
+              </div>
+
+              <ChartCard
+                title="Requests per endpoint"
+                subtitle="Where the load falls across the API."
+                table={<BarTable data={pathBars} categoryHeading="Endpoint" />}
+              >
+                <BarList data={pathBars} />
+              </ChartCard>
+            </div>
+
+            <ChartCard
+              title="Busiest clients"
+              subtitle="Top ten callers, identified by a hashed fingerprint rather than a stored IP address."
+              table={<BarTable data={clientBars} categoryHeading="Client" />}
+              className="mt-4"
+            >
+              <BarList data={clientBars} />
+            </ChartCard>
+
+            <section
+              aria-label="Content and alerts"
+              className="mt-4 grid items-start gap-4 lg:grid-cols-2"
+            >
+              <div className="space-y-4">
+                <AlertsPanel alerts={alerts?.alerts ?? []} />
+                <RecentPosts posts={metrics.content.recentPosts} />
+              </div>
+              <FeedStatusTable feeds={metrics.feedStatus} />
             </section>
 
             {simulatedClients > 0 && (
