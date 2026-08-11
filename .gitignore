@@ -44,3 +44,9 @@ AGENTS.md
 CLAUDE.md
 docs/references-and-ai-acknowledgement.md
 docs/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
