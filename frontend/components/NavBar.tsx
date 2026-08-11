@@ -15,6 +15,7 @@ const PRIMARY_LINKS = [
 ];
 
 const SECONDARY_LINKS = [
+  { href: "/reports", label: "Reports" },
   { href: "/admin", label: "Admin" },
   { href: "/status", label: "Server status" },
   { href: "/about", label: "About" },
@@ -159,7 +160,7 @@ export default function NavBar() {
       <div
         id="mobile-menu"
         className={`overflow-hidden transition-all duration-200 md:hidden ${
-          mobileOpen ? "max-h-96" : "max-h-0"
+          mobileOpen ? "max-h-[32rem]" : "max-h-0"
         }`}
       >
         <div className="flex flex-col gap-1 border-t border-border px-4 py-3">
