@@ -122,7 +122,12 @@ export default function DashboardPage() {
             <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
             <p className="mt-2 max-w-2xl text-muted">
               Live operational view of the RSS Server, aggregated from the
-              request log in the database.
+              request log in the database. For a fixed period with an export,
+              see the{" "}
+              <a href="/reports" className="rounded text-accent hover:underline focus-ring">
+                report
+              </a>
+              .
             </p>
           </div>
           <div className="text-right text-sm text-muted">

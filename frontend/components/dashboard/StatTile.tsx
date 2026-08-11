@@ -20,6 +20,14 @@ interface StatTileProps {
   /** Short line under the value explaining what it counts. */
   hint?: string;
   tone?: Tone;
+  /** Signed change against a named prior period, e.g. "+12%". */
+  delta?: string;
+  /**
+   * Whether that change is good or bad. Passed explicitly rather than inferred
+   * from the sign: more requests is good, more errors is not, and only the
+   * caller knows which measure it is showing.
+   */
+  deltaTone?: Tone;
 }
 
 export default function StatTile({
@@ -27,15 +35,24 @@ export default function StatTile({
   value,
   hint,
   tone = "neutral",
+  delta,
+  deltaTone = "neutral",
 }: StatTileProps) {
   return (
     <div className="rounded-lg border border-border bg-surface p-4">
       <p className="text-xs font-medium uppercase tracking-wide text-muted">
         {label}
       </p>
-      <p className={`mt-1 text-2xl font-bold tabular-nums ${TONE_CLASSES[tone]}`}>
-        {value}
-      </p>
+      <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+        <p className={`text-2xl font-bold tabular-nums ${TONE_CLASSES[tone]}`}>
+          {value}
+        </p>
+        {delta && (
+          <p className={`text-xs font-medium ${TONE_CLASSES[deltaTone]}`}>
+            {delta}
+          </p>
+        )}
+      </div>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
