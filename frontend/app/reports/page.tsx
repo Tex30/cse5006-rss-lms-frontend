@@ -93,7 +93,7 @@ export default function ReportsPage() {
           <p className="mt-2 max-w-2xl text-muted">
             A summary of a fixed period, measured against the period immediately
             before it. For the live view, see the{" "}
-            <a href="/dashboard" className="rounded text-accent hover:underline focus-ring">
+            <a href="/dashboard" className="rounded text-accent underline focus-ring">
               dashboard
             </a>
             .
@@ -245,7 +245,7 @@ export default function ReportsPage() {
             </div>
 
             <section className="mt-4 rounded-lg border border-border bg-surface p-5">
-              <h3 className="font-semibold text-foreground">Endpoints</h3>
+              <h2 className="font-semibold text-foreground">Endpoints</h2>
               <p className="mt-0.5 text-xs text-muted">
                 Traffic and failures per route over the period.
               </p>

@@ -124,7 +124,7 @@ export default function DashboardPage() {
               Live operational view of the RSS Server, aggregated from the
               request log in the database. For a fixed period with an export,
               see the{" "}
-              <a href="/reports" className="rounded text-accent hover:underline focus-ring">
+              <a href="/reports" className="rounded text-accent underline focus-ring">
                 report
               </a>
               .
