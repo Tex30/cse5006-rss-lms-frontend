@@ -25,7 +25,7 @@ export default function AboutPage() {
             </strong>{" "}
             Feed content is stored in a PostgreSQL database through Prisma and
             published as a standard RSS 2.0 document. Every post on the{" "}
-            <Link href="/feeds" className="rounded text-accent hover:underline focus-ring">
+            <Link href="/feeds" className="rounded text-accent underline focus-ring">
               Feeds
             </Link>{" "}
             page is now served from that database over the API — nothing on this
@@ -33,12 +33,12 @@ export default function AboutPage() {
           </p>
           <p>
             The{" "}
-            <Link href="/rss-client" className="rounded text-accent hover:underline focus-ring">
+            <Link href="/rss-client" className="rounded text-accent underline focus-ring">
               RSS Client
             </Link>{" "}
             page consumes the published XML feed the same way any external
             reader would, and{" "}
-            <Link href="/status" className="rounded text-accent hover:underline focus-ring">
+            <Link href="/status" className="rounded text-accent underline focus-ring">
               Server status
             </Link>{" "}
             surfaces the{" "}

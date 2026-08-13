@@ -106,11 +106,11 @@ export default function AdminPage() {
         <p className="mt-2 max-w-2xl text-muted">
           Manage the content the RSS Server publishes. Anything created here is
           stored in the database, appears on{" "}
-          <Link href="/feeds" className="rounded text-accent hover:underline focus-ring">
+          <Link href="/feeds" className="rounded text-accent underline focus-ring">
             Feeds
           </Link>
           , and is included in the feed the{" "}
-          <Link href="/rss-client" className="rounded text-accent hover:underline focus-ring">
+          <Link href="/rss-client" className="rounded text-accent underline focus-ring">
             RSS Client
           </Link>{" "}
           subscribes to.

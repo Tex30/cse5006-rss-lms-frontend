@@ -18,7 +18,7 @@ export default function FeedList({ posts }: { posts: Post[] }) {
         <p className="mt-1 text-sm text-muted">
           The database is empty, or the RSS Server could not be reached. Check
           the API is running with <code>docker compose ps</code>, or view{" "}
-          <Link href="/status" className="rounded text-accent hover:underline focus-ring">
+          <Link href="/status" className="rounded text-accent underline focus-ring">
             server status
           </Link>
           .

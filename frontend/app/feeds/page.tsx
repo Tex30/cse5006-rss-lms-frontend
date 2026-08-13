@@ -21,12 +21,19 @@ export default async function FeedsPage() {
         <p className="mt-2 max-w-2xl text-muted">
           Served from the PostgreSQL database through the RSS Server API. The
           same content is published as an RSS 2.0 feed, which the{" "}
-          <Link href="/rss-client" className="rounded text-accent hover:underline focus-ring">
+          <Link href="/rss-client" className="rounded text-accent underline focus-ring">
             RSS Client
           </Link>{" "}
           consumes.
         </p>
-        <div className="mt-6">
+        {/* The post cards are h3, so without a section heading the page went
+            straight from h1 to h3 — a level skip that leaves screen-reader
+            users with no way to tell where the list begins. */}
+        <h2 className="mt-8 text-lg font-semibold text-foreground">
+          All posts{" "}
+          <span className="font-normal text-muted">({posts.length})</span>
+        </h2>
+        <div className="mt-4">
           <FeedList posts={posts} />
         </div>
       </div>
