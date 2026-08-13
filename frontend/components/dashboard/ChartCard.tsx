@@ -43,7 +43,7 @@ export default function ChartCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-foreground">{title}</h3>
+          <h2 className="font-semibold text-foreground">{title}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
         </div>
         <button

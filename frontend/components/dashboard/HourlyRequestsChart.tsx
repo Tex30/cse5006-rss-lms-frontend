@@ -108,6 +108,12 @@ export default function HourlyRequestsChart({ data }: { data: HourBucket[] }) {
                   onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(index)}
                   onBlur={() => setActive(null)}
+                  // A plain div has no role, and ARIA forbids naming an
+                  // unnamed generic element — Lighthouse flagged this as
+                  // aria-prohibited-attr. role="img" is the honest description
+                  // of a column: a graphic that stands in for a value, and a
+                  // role that legitimately accepts a label.
+                  role="img"
                   aria-label={`${formatHour(bucket.hour)}: ${bucket.count} requests, ${bucket.errors} failed`}
                   // The full-height container is the hit target, so the pointer
                   // only has to be over the hour, not over the painted column.

@@ -35,7 +35,7 @@ const SEVERITY: Record<
 export default function AlertsPanel({ alerts }: { alerts: Alert[] }) {
   return (
     <section className="rounded-lg border border-border bg-surface p-5">
-      <h3 className="font-semibold text-foreground">Alerts</h3>
+      <h2 className="font-semibold text-foreground">Alerts</h2>
       <p className="mt-0.5 text-xs text-muted">
         Conditions evaluated when the dashboard loads, not stored — an alert
         that has cleared should stop being shown.

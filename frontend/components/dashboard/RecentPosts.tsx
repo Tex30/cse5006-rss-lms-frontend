@@ -20,7 +20,7 @@ export default function RecentPosts({
 }) {
   return (
     <section className="rounded-lg border border-border bg-surface p-5">
-      <h3 className="font-semibold text-foreground">Latest published</h3>
+      <h2 className="font-semibold text-foreground">Latest published</h2>
       <p className="mt-0.5 text-xs text-muted">
         The most recent items across every feed.
       </p>

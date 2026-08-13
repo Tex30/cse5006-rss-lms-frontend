@@ -39,7 +39,7 @@ function formatDate(iso: string | null): string {
 export default function FeedStatusTable({ feeds }: { feeds: FeedStatus[] }) {
   return (
     <section className="rounded-lg border border-border bg-surface p-5">
-      <h3 className="font-semibold text-foreground">Feed health</h3>
+      <h2 className="font-semibold text-foreground">Feed health</h2>
       <p className="mt-0.5 text-xs text-muted">
         What each channel is publishing, and how much traffic it draws.
       </p>
