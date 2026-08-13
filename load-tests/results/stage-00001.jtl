@@ -1,0 +1,4 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1786612781031,76,GET /health,200,OK,Virtual Subscribers 1-1,text,true,,552,136,1,1,http://localhost:4080/health,70,0,34
+1786612781111,21,GET /api/rss,200,OK,Virtual Subscribers 1-1,text,true,,6215,137,1,1,http://localhost:4080/api/rss,21,0,0
+1786612781134,13,GET /api/posts,200,OK,Virtual Subscribers 1-1,text,true,,9011,139,1,1,http://localhost:4080/api/posts,13,0,0
