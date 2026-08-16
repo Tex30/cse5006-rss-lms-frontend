@@ -18,7 +18,7 @@ const CURRENT_VIDEO = {
   title: "RSS Hub — Assessment 3 walkthrough video",
   description:
     "A walkthrough of the dashboard and its alerts, the reporting view, and the Playwright, JMeter and Lighthouse test evidence.",
-  driveId: "",
+  driveId: "1qSOtMp4MW9I8sPYwmkd8wL_E5Q9NIcCL",
 };
 
 /** Earlier walkthroughs, kept so the project's progression is visible. */
