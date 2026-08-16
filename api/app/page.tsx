@@ -19,9 +19,19 @@ const ENDPOINTS = [
   { method: "POST", path: "/api/feeds", purpose: "Create a feed" },
   { method: "PATCH", path: "/api/feeds?id=<id>", purpose: "Update a feed" },
   { method: "DELETE", path: "/api/feeds?id=<id>", purpose: "Delete a feed" },
+  { method: "GET", path: "/api/authors", purpose: "All authors with post counts" },
+  { method: "POST", path: "/api/authors", purpose: "Create an author" },
+  { method: "PATCH", path: "/api/authors?id=<id>", purpose: "Rename or add contact details" },
+  { method: "DELETE", path: "/api/authors?id=<id>", purpose: "Delete an author with no posts" },
   { method: "GET", path: "/api/rss", purpose: "RSS 2.0 XML document" },
   { method: "GET", path: "/health", purpose: "Healthcheck — queries the database" },
   { method: "GET", path: "/count", purpose: "Request counts and feed statistics" },
+  { method: "GET", path: "/api/metrics", purpose: "Everything the dashboard needs, in one call" },
+  { method: "GET", path: "/api/alerts", purpose: "Current alert conditions" },
+  { method: "GET", path: "/api/metrics/snapshot", purpose: "Stored metric history" },
+  { method: "POST", path: "/api/metrics/snapshot", purpose: "Capture a snapshot now" },
+  { method: "GET", path: "/api/report?days=7", purpose: "Period summary vs the period before" },
+  { method: "GET", path: "/api/report?format=csv", purpose: "The same report as a CSV download" },
 ];
 
 const METHOD_COLOURS: Record<string, string> = {
@@ -49,11 +59,13 @@ export default async function ApiLandingPage() {
     >
       <h1 style={{ marginBottom: "0.25rem" }}>RSS Server API</h1>
       <p style={{ color: "var(--muted)", marginTop: 0 }}>
-        CSE5006 Assessment 2 — Michael Teixeira (23358037)
+        CSE5006 Assessment 3 — Michael Teixeira (23358037)
       </p>
       <p>
         REST API backing the RSS Hub frontend. Content is stored in PostgreSQL
-        via Prisma and published as a standard RSS 2.0 document.
+        via Prisma and published as a standard RSS 2.0 document. Every request
+        is recorded, and the metrics, alert and report endpoints aggregate that
+        log for the dashboard.
       </p>
 
       <h2>Endpoints</h2>
