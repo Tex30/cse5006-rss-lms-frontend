@@ -1,12 +1,42 @@
-# RSS Hub — CSE5006 Assessment 2
+# RSS Hub — CSE5006 Assessment 3
 
-An RSS Server with a REST API, PostgreSQL database and RSS Client, running as
-Docker containers. Assessment 1 built the frontend against local sample data;
-this assessment replaces that data source with a real backend.
+An RSS Server with a REST API, PostgreSQL database, RSS Client and an
+operations dashboard, running as Docker containers.
+
+Assessment 1 built the frontend against local sample data. Assessment 2
+replaced that with a real backend. **Assessment 3 makes the system report on
+itself**: every request is instrumented, aggregated into a dashboard and a
+period report, and checked by three kinds of testing.
 
 - **Name:** Michael Daniel Teixeira
 - **Student number:** `23358037`
 - **Subject:** CSE5006 — Cloud-Based Web Application, La Trobe University
+- **Repository:** https://github.com/Tex30/cse5006-rss-lms-frontend
+
+## What Assessment 3 added
+
+| Area | What it is | Where |
+|---|---|---|
+| Instrumentation | Every request records client, feed, duration and outcome | `api/lib/api-helpers.ts` |
+| Client identity | Callers identified by a **hashed** fingerprint — no IP is stored | `api/lib/client-identity.ts` |
+| Metrics | One endpoint serving all dashboard figures | `api/lib/metrics.ts` |
+| Alerts | Four conditions, computed on read rather than stored | `api/lib/alerts.ts` |
+| Dashboard | Live view: totals, charts, feed health, content, alerts | `frontend/app/dashboard/` |
+| Report | A fixed period vs the one before it, with CSV export | `frontend/app/reports/` |
+| Simulated data | Labelled, reversible generated history | `api/scripts/simulate-traffic.ts` |
+| Author entity | Author promoted from a string to a relation | `api/prisma/schema.prisma` |
+| Validation | Reusable schemas shared by every write route | `api/lib/validation.ts` |
+| Playwright | 12 end-to-end tests across the whole stack | `tests/` |
+| JMeter | Staged load, 1 → 10,000 virtual users | `load-tests/` |
+| Lighthouse | Accessibility audit, findings fixed | `audits/` |
+
+## Testing and evidence
+
+| | Result | Detail |
+|---|---|---|
+| **Playwright** | 12 passing | `npm test` from the repo root |
+| **JMeter** | 5 stages, saturation at 10,000 users | [`load-tests/results.md`](load-tests/results.md) |
+| **Lighthouse** | 91 → 100 accessibility, all 9 pages at 100 | [`audits/accessibility.md`](audits/accessibility.md) |
 
 ## Architecture
 
@@ -22,7 +52,7 @@ this assessment replaces that data source with a real backend.
 
 | Service | Role | Host port |
 |---|---|---|
-| `frontend` | User interface and RSS Client | 3000 |
+| `frontend` | User interface, RSS Client, dashboard and report | 3000 |
 | `api` | REST API, RSS 2.0 output, operational endpoints | 4080 |
 | `migrate` | One-shot: applies migrations, seeds data, exits | — |
 | `postgres` | Database | 5433 |
@@ -81,11 +111,39 @@ Base URL `http://localhost:4080`.
 | DELETE | `/api/feeds?id=<id>` | Delete a feed and its posts | 200 / 404 |
 | GET | `/api/rss` | RSS 2.0 XML for the first feed | 200 |
 | GET | `/api/rss?feedId=<id>` | RSS 2.0 XML for a specific feed | 200 / 404 |
+| GET | `/api/authors` | All authors with post counts | 200 |
+| POST | `/api/authors` | Create an author | 201 / 409 |
+| PATCH | `/api/authors?id=<id>` | Rename or add contact details | 200 / 404 |
+| DELETE | `/api/authors?id=<id>` | Delete an author with no posts | 200 / 409 |
 | GET | `/health` | Healthcheck (queries the database) | 200 / 503 |
 | GET | `/count` | Request counts and feed statistics | 200 |
+| GET | `/api/metrics` | Everything the dashboard needs, in one call | 200 |
+| GET | `/api/alerts` | Current alert conditions | 200 |
+| GET | `/api/metrics/snapshot` | Stored metric history | 200 |
+| POST | `/api/metrics/snapshot` | Capture a snapshot now | 201 |
+| GET | `/api/report?days=7` | Period summary vs the previous period | 200 / 400 |
+| GET | `/api/report?days=7&format=csv` | The same report as a CSV download | 200 |
 
 Every response carries CORS headers, since the frontend and API are served from
 different origins. Errors return a consistent `{ "error": "..." }` shape.
+
+**Validation.** Write routes validate against a shared schema
+(`api/lib/schemas.ts`) rather than checking fields inline. A failed request
+returns every problem at once:
+
+```json
+{
+  "error": "Validation failed",
+  "details": [
+    { "field": "title", "message": "title is required" },
+    { "field": "link", "message": "link must be a valid http or https URL" }
+  ]
+}
+```
+
+URLs are restricted to `http` and `https`. `new URL()` alone accepts
+`javascript:`, which would otherwise be published into a feed and rendered as a
+link by every subscriber.
 
 ### Examples
 
@@ -113,43 +171,109 @@ one item within it — the same shape as the RSS 2.0 specification, so publishin
 the feed is a direct mapping rather than a transformation.
 
 ```
-Feed  1 ──────< n  Post
- id                 id
- title              title, author, description, content
- description        link, imageUrl, category
- link               guid (unique)
- language           publishedAt
-                    feedId ──▶ Feed.id  (cascade delete)
+Feed  1 ──────< n  Post  n >────── 1  Author
+ id                 id                 id
+ title              title              name (unique)
+ description        description        email
+ link               content            posts[]
+ language           link, imageUrl
+ createdAt          category
+                    guid (unique)
+                    publishedAt
+                    feedId   ──▶ Feed.id    (cascade delete)
+                    authorId ──▶ Author.id  (restrict delete)
 
-RequestLog
- id, path, method, status, createdAt
+RequestLog                        MetricSnapshot
+ id, path, method, status          id, capturedAt, source
+ clientId, userAgent               totalRequests, uniqueClients
+ durationMs, createdAt             feedCount, postCount, errorCount
+ feedId ──▶ Feed.id (set null)     avgDurationMs, perFeed, perClient
 ```
 
 - **`guid` is unique** so re-ingesting the same item updates it rather than
   duplicating it — the standard RSS identity rule.
-- **`RequestLog`** backs `/count`. Persisting to the database rather than
-  counting in memory means figures survive a restart, and gives Assessment 3's
-  reporting features real data to aggregate.
-- **Cascade delete** removes a feed's posts with the feed, so no orphans.
+- **Three delete behaviours, each chosen deliberately.** A feed's posts
+  **cascade** (a post without a feed is meaningless). An author is
+  **restricted** (deleting a person must not silently delete their published
+  work). A request log's feed reference is **set null** — deleting a feed does
+  not mean those requests never happened, and an audit trail must not rewrite
+  itself.
+- **`Author` is a relation, not a string.** An author has identity and
+  attributes of their own, so renaming one is a single update rather than a
+  rewrite of every post that mentions them. `Category` is deliberately left as
+  a string: it is a free-text label with no attributes, so a join would cost a
+  query and buy nothing.
+- **`RequestLog`** backs `/count`, the dashboard and the report. Persisting per
+  request rather than incrementing counters is what makes it possible to answer
+  questions that were not anticipated — a counter only ever answers the one it
+  was built for.
+- **`MetricSnapshot`** stores point-in-time rollups. Raw logs describe the
+  state *now*; they cannot say what it was last Tuesday unless a record was
+  kept at the time. Snapshots also survive the pruning that raw logs eventually
+  need.
 
 ## Project layout
 
 ```
 ├── api/                  RSS Server
-│   ├── app/api/          posts, feeds, rss route handlers
+│   ├── app/api/          posts, feeds, authors, rss, metrics, alerts, report
 │   ├── app/health/       healthcheck
 │   ├── app/count/        usage statistics
-│   ├── lib/              Prisma client, shared API helpers
+│   ├── lib/              Prisma client, metrics, alerts, validation, schemas
 │   ├── prisma/           schema, migrations, seed
+│   ├── scripts/          simulated traffic generator
 │   └── Dockerfile        multi-stage: deps → build → migrator → runtime
-├── frontend/             UI and RSS Client
-│   ├── app/              pages
-│   ├── components/       reusable UI
+├── frontend/             UI, RSS Client, dashboard and report
+│   ├── app/              pages, including dashboard/ and reports/
+│   ├── components/       reusable UI, including dashboard/ charts
 │   ├── context/          theme and preference state
-│   ├── lib/              API data access
+│   ├── lib/              API data access (posts, metrics, report)
 │   └── Dockerfile        multi-stage: deps → build → runtime
+├── tests/                Playwright end-to-end tests
+├── load-tests/           JMeter test plan, results and summariser
+├── audits/               Lighthouse reports and the accessibility write-up
 └── docker-compose.yml
 ```
+
+Playwright lives at the repo root rather than inside either app because it
+tests the whole running stack — browser to frontend to API to Postgres.
+
+## Testing
+
+The stack must be running first (`docker compose up -d`).
+
+```bash
+npm install            # once, at the repo root
+npx playwright install chromium
+npm test               # 12 end-to-end tests
+```
+
+Load testing needs Java and JMeter; see [`load-tests/results.md`](load-tests/results.md).
+**The test plan targets `localhost` only** — the host and port are JMeter
+properties defaulting to the local stack, because load testing infrastructure
+you do not own is a denial-of-service attack.
+
+## Simulated data
+
+A freshly deployed server has a few minutes of traffic, so every chart is a
+flat line and no alert ever fires. `api/scripts/simulate-traffic.ts` backfills
+a realistic history.
+
+```bash
+cd api
+npm run simulate              # 14 days, ~2,500 requests
+npm run simulate -- --clear   # remove it again
+```
+
+Generated rows are labelled three ways — a `sim_` client prefix, a user agent
+naming the script, and `source: "simulated"` on snapshots — so simulated
+traffic stays separable from real traffic in the data itself, the API reports
+`totals.simulatedClients` alongside `uniqueClients`, and the dashboard says so
+on screen. `--clear` removes exactly what was generated and nothing else.
+
+It writes to the database rather than issuing HTTP requests because a real
+request can only ever be logged with the current timestamp, and backdating is
+the entire point.
 
 ## Implementation notes
 
@@ -169,6 +293,31 @@ that keeps the full tree.
 **Non-root containers.** Both runtime images create and run as a `nextjs` user,
 with `tini` as PID 1 so `docker stop` shuts Node down cleanly.
 
+**Client IPs are hashed, never stored.** Counting unique clients needs a stable
+identifier, and an IP address is personal information. The API stores a
+SHA-256 digest of the IP and user agent instead: the same caller produces the
+same id, but the id cannot be turned back into an address. A production system
+would add a rotating secret salt — an unsalted hash of the IPv4 space is
+brute-forceable, and that limitation is worth stating rather than hiding.
+
+**Logging never blocks a response.** `logRequest` is fire-and-forget and
+swallows its own errors. A failure to record a request must not turn a
+successful API call into a failed one.
+
+**Alerts are computed on read, not stored.** An alert describes the system as
+it is now. Storing one would mean invalidating it the moment the condition
+cleared, which is a synchronisation problem with no benefit here.
+
+**Empty time buckets are created, not inferred.** `GROUP BY hour` omits hours
+with no traffic entirely, so a chart drawn from it closes the gap and a quiet
+night looks like a busy one. Every hour in the window is seeded at zero first.
+
+**Charts encode more than colour.** Chart colours were validated against this
+app's own light and dark surfaces rather than assumed — two failed and were
+changed. Every chart has a table view showing the same numbers, and alert
+severity is carried by an icon and a word as well as a colour. See
+[`audits/accessibility.md`](audits/accessibility.md).
+
 ## Local development
 
 ```bash
@@ -187,4 +336,9 @@ npm run dev
 ## Tech stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 ·
-Prisma 7 · PostgreSQL 16 · Docker Compose
+Prisma 7 · PostgreSQL 16 · Docker Compose · Playwright · Apache JMeter ·
+Lighthouse
+
+Charts are hand-built from HTML and CSS rather than a charting library, so
+every encoding decision — one colour for nominal categories, a reserved colour
+for errors, no second y-axis — is deliberate and can be accounted for.
