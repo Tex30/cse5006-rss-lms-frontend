@@ -2,6 +2,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { corsHeaders, jsonResponse, errorResponse } from "@/lib/api-helpers";
+import { validate, validationErrorResponse } from "@/lib/validation";
+import { feedSchema } from "@/lib/schemas";
 
 // Runtime-only: these handlers query the database, so they must never be
 // evaluated or cached at build time.
@@ -42,16 +44,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const startedAt = Date.now();
   try {
-    const { title, description, link, language } = await request.json();
-
-    if (!title || !description || !link) {
-      return errorResponse(
-        "title, description and link are required",
-        400,
-        request,
-        { startedAt }
-      );
+    const result = validate(await request.json(), feedSchema);
+    if (!result.ok) {
+      return validationErrorResponse(result.errors, request, { startedAt });
     }
+    const { title, description, link, language } = result.data;
 
     const feed = await prisma.feed.create({
       data: { title, description, link, ...(language && { language }) },
@@ -75,14 +72,19 @@ export async function PATCH(request: NextRequest) {
     const existing = await prisma.feed.findUnique({ where: { id } });
     if (!existing) return errorResponse("Feed not found", 404, request, { startedAt });
 
-    const body = await request.json();
+    const result = validate(await request.json(), feedSchema, { partial: true });
+    if (!result.ok) {
+      return validationErrorResponse(result.errors, request, { startedAt });
+    }
+    const fields = result.data;
+
     const updated = await prisma.feed.update({
       where: { id },
       data: {
-        ...(body.title !== undefined && { title: body.title }),
-        ...(body.description !== undefined && { description: body.description }),
-        ...(body.link !== undefined && { link: body.link }),
-        ...(body.language !== undefined && { language: body.language }),
+        ...(fields.title !== undefined && { title: fields.title }),
+        ...(fields.description !== undefined && { description: fields.description }),
+        ...(fields.link !== undefined && { link: fields.link }),
+        ...(fields.language !== undefined && { language: fields.language }),
       },
     });
 

@@ -14,7 +14,18 @@ export interface Feed {
   _count?: { posts: number };
 }
 
-/** Fields the admin form submits. The API fills in guid and timestamps. */
+/** A person who publishes posts — a record in its own right, not a string. */
+export interface Author {
+  id: string;
+  name: string;
+  email: string | null;
+  _count?: { posts: number };
+}
+
+/**
+ * Fields the admin form submits. `author` is the person's *name*: the API
+ * resolves it to an Author record, so the form never has to know internal ids.
+ */
 export interface PostInput {
   title: string;
   author: string;
@@ -29,7 +40,8 @@ export interface PostInput {
 export interface Post {
   id: string;
   title: string;
-  author: string;
+  /** Read back as the related record, not the name that was submitted. */
+  author: Author;
   description: string;
   content: string | null;
   link: string;

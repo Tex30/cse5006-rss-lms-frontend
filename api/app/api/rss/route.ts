@@ -51,6 +51,9 @@ export async function GET(request: NextRequest) {
       where: feedId ? { feedId } : undefined,
       orderBy: { publishedAt: "desc" },
       take: 50,
+      // The author is a relation now, so it has to be joined in — the name is
+      // what goes into the feed, and every item needs one.
+      include: { author: { select: { name: true } } },
     });
 
     const items = posts
@@ -67,7 +70,7 @@ export async function GET(request: NextRequest) {
       <title>${escapeXml(post.title)}</title>
       <link>${escapeXml(post.link)}</link>
       <description>${escapeXml(post.description)}</description>
-      <author>${escapeXml(post.author)}</author>
+      <author>${escapeXml(post.author.name)}</author>
       <guid isPermaLink="false">${escapeXml(post.guid)}</guid>
       <pubDate>${post.publishedAt.toUTCString()}</pubDate>${category}${enclosure}
     </item>`;

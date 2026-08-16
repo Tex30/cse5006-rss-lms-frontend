@@ -47,7 +47,7 @@ export default async function PostPage({
         )}
         <h1 className="mt-1 text-3xl font-bold text-foreground">{post.title}</h1>
         <p className="mt-2 text-sm text-muted">
-          By {post.author} ·{" "}
+          By {post.author.name} ·{" "}
           <time dateTime={post.publishedAt}>
             {new Date(post.publishedAt).toLocaleDateString("en-AU", {
               day: "numeric",

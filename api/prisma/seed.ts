@@ -172,6 +172,20 @@ const FEEDS: SeedFeed[] = [
   },
 ];
 
+/**
+ * Authors are their own rows now, so the seed resolves each name to an Author
+ * before creating the post. Upsert on the unique name means re-running the
+ * seed reuses the existing person rather than failing on the constraint.
+ */
+async function authorIdFor(name: string): Promise<string> {
+  const author = await prisma.author.upsert({
+    where: { name },
+    update: {},
+    create: { name },
+  });
+  return author.id;
+}
+
 async function main() {
   let postCount = 0;
 
@@ -185,11 +199,13 @@ async function main() {
     });
 
     for (const [index, post] of posts.entries()) {
+      const { author, ...postData } = post;
       await prisma.post.upsert({
         where: { guid: post.guid },
         update: {},
         create: {
-          ...post,
+          ...postData,
+          authorId: await authorIdFor(author),
           feedId: feed.id,
           // Stagger publish dates so ordering is visible in the feed.
           publishedAt: new Date(Date.now() - index * 60 * 60 * 1000),

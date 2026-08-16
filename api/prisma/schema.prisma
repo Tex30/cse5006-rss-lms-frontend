@@ -28,11 +28,30 @@ model Feed {
   @@map("feeds")
 }
 
+/// A person who publishes posts.
+///
+/// Modelled as a relation rather than a string on Post because an author is an
+/// entity with its own identity and attributes — you can contact them, and
+/// renaming one should not mean rewriting every row that mentions them.
+/// Category is deliberately *not* modelled this way: it is a free-text label
+/// with no attributes of its own, so a join would cost a query and buy nothing.
+model Author {
+  id        String   @id @default(uuid())
+  /// Unique so the same person cannot exist twice under the same name.
+  name      String   @unique
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts Post[]
+
+  @@map("authors")
+}
+
 /// A single entry within a Feed — one <item> in the published RSS document.
 model Post {
   id          String   @id @default(uuid())
   title       String
-  author      String
   description String
   content     String?
   link        String
@@ -48,7 +67,13 @@ model Post {
   feedId String
   feed   Feed   @relation(fields: [feedId], references: [id], onDelete: Cascade)
 
+  /// Restrict, not Cascade: deleting an author must not silently delete their
+  /// published work. The delete fails until the posts are reassigned or removed.
+  authorId String
+  author   Author @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
   @@index([feedId])
+  @@index([authorId])
   @@index([publishedAt])
   @@map("posts")
 }

@@ -187,7 +187,7 @@ export default function AdminPage() {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-muted">{post.author}</td>
+                    <td className="px-4 py-3 text-muted">{post.author.name}</td>
                     <td className="px-4 py-3 text-muted">
                       {formatDate(post.publishedAt)}
                     </td>

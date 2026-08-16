@@ -22,7 +22,7 @@ function initialValues(editing: Post | null): PostInput {
   if (!editing) return EMPTY;
   return {
     title: editing.title,
-    author: editing.author,
+    author: editing.author.name,
     description: editing.description,
     content: editing.content ?? "",
     link: editing.link,
