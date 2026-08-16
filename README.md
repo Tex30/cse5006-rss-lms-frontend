@@ -3,15 +3,22 @@
 An RSS Server with a REST API, PostgreSQL database, RSS Client and an
 operations dashboard, running as Docker containers.
 
-Assessment 1 built the frontend against local sample data. Assessment 2
-replaced that with a real backend. **Assessment 3 makes the system report on
-itself**: every request is instrumented, aggregated into a dashboard and a
-period report, and checked by three kinds of testing.
-
 - **Name:** Michael Daniel Teixeira
 - **Student number:** `23358037`
 - **Subject:** CSE5006 — Cloud-Based Web Application, La Trobe University
 - **Repository:** https://github.com/Tex30/cse5006-rss-lms-frontend
+
+## How the project was built up
+
+One codebase across three assessments, each layer built on the one before it.
+Everything from the earlier stages is still here and still running — the
+sections below document the whole system, not only the most recent additions.
+
+| | What it added | Still in the repo as |
+|---|---|---|
+| **Assessment 1** | The interface: pages, navigation, theming, accessibility — built against a local sample array, with every page reading through one data-access module | `frontend/app/`, `frontend/components/`, `frontend/context/` |
+| **Assessment 2** | The backend: a PostgreSQL database via Prisma, a REST API with full CRUD, RSS 2.0 publishing, operational endpoints, and the whole stack in Docker. Because A1 routed through one module, connecting the real backend changed that file rather than the interface | `api/`, `api/prisma/`, `docker-compose.yml` |
+| **Assessment 3** | Observability and testing: every request instrumented, aggregated into a dashboard and a period report, with alerting — plus Playwright, JMeter and Lighthouse | see below |
 
 ## What Assessment 3 added
 
