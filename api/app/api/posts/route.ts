@@ -3,6 +3,30 @@ import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { corsHeaders, jsonResponse, errorResponse } from "@/lib/api-helpers";
+import { validate, validationErrorResponse } from "@/lib/validation";
+import { postSchema } from "@/lib/schemas";
+
+/**
+ * Callers send an author's name, not an internal id — the name is what a
+ * publishing tool knows. Resolving it here keeps that convenience without
+ * giving up the relation: the same name always maps to the same Author row,
+ * so renaming a person later is one update rather than a rewrite of every
+ * post they wrote.
+ */
+async function resolveAuthorId(name: string): Promise<string> {
+  const author = await prisma.author.upsert({
+    where: { name },
+    update: {},
+    create: { name },
+  });
+  return author.id;
+}
+
+/** Related records every post response carries, so the shape never varies. */
+const POST_INCLUDE = {
+  feed: { select: { id: true, title: true } },
+  author: { select: { id: true, name: true, email: true } },
+} as const;
 
 // Runtime-only: these handlers query the database, so they must never be
 // evaluated or cached at build time.
@@ -22,7 +46,7 @@ export async function GET(request: NextRequest) {
     if (id) {
       const post = await prisma.post.findUnique({
         where: { id },
-        include: { feed: true },
+        include: POST_INCLUDE,
       });
       if (!post) return errorResponse("Post not found", 404, request, { startedAt });
       // Fetching one post is attributable to its feed; listing them all is not.
@@ -31,7 +55,7 @@ export async function GET(request: NextRequest) {
 
     const posts = await prisma.post.findMany({
       orderBy: { publishedAt: "desc" },
-      include: { feed: { select: { id: true, title: true } } },
+      include: POST_INCLUDE,
     });
     return jsonResponse(posts, 200, request, { startedAt });
   } catch (error) {
@@ -44,18 +68,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const startedAt = Date.now();
   try {
-    const body = await request.json();
-    const { title, author, description, content, link, imageUrl, category, feedId } =
-      body;
-
-    if (!title || !author || !description || !link || !feedId) {
-      return errorResponse(
-        "title, author, description, link and feedId are required",
-        400,
-        request,
-        { startedAt }
-      );
+    const result = validate(await request.json(), postSchema);
+    if (!result.ok) {
+      return validationErrorResponse(result.errors, request, { startedAt });
     }
+    const { title, author, description, content, link, imageUrl, category, feedId, guid } =
+      result.data;
 
     const feed = await prisma.feed.findUnique({ where: { id: feedId } });
     if (!feed) return errorResponse("Feed not found", 400, request, { startedAt });
@@ -63,20 +81,21 @@ export async function POST(request: NextRequest) {
     const post = await prisma.post.create({
       data: {
         title,
-        author,
+        authorId: await resolveAuthorId(author),
         description,
-        content: content ?? null,
+        content: content || null,
         link,
-        imageUrl: imageUrl ?? null,
-        category: category ?? null,
+        imageUrl: imageUrl || null,
+        category: category || null,
         // Stable identifier for this item, per the RSS spec. A caller ingesting
         // an external feed supplies the source's own guid so re-ingesting
         // updates rather than duplicates; otherwise a random one is generated.
         // Deliberately not timestamp-based — two posts created in the same
         // millisecond would collide on the unique constraint.
-        guid: body.guid ?? randomUUID(),
+        guid: guid || randomUUID(),
         feedId,
       },
+      include: POST_INCLUDE,
     });
 
     return jsonResponse(post, 201, request, { feedId, startedAt });
@@ -97,20 +116,29 @@ export async function PATCH(request: NextRequest) {
     const existing = await prisma.post.findUnique({ where: { id } });
     if (!existing) return errorResponse("Post not found", 404, request, { startedAt });
 
-    const body = await request.json();
-    // Only copy across fields actually supplied, so a PATCH never blanks a
-    // field the caller didn't mention.
+    // Partial mode: absent fields are skipped, supplied ones are validated
+    // just as strictly as on create, so a PATCH never blanks a field the
+    // caller didn't mention and never smuggles past a bad value either.
+    const result = validate(await request.json(), postSchema, { partial: true });
+    if (!result.ok) {
+      return validationErrorResponse(result.errors, request, { startedAt });
+    }
+    const fields = result.data;
+
     const updated = await prisma.post.update({
       where: { id },
       data: {
-        ...(body.title !== undefined && { title: body.title }),
-        ...(body.author !== undefined && { author: body.author }),
-        ...(body.description !== undefined && { description: body.description }),
-        ...(body.content !== undefined && { content: body.content }),
-        ...(body.link !== undefined && { link: body.link }),
-        ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl }),
-        ...(body.category !== undefined && { category: body.category }),
+        ...(fields.title !== undefined && { title: fields.title }),
+        ...(fields.author !== undefined && {
+          authorId: await resolveAuthorId(fields.author),
+        }),
+        ...(fields.description !== undefined && { description: fields.description }),
+        ...(fields.content !== undefined && { content: fields.content || null }),
+        ...(fields.link !== undefined && { link: fields.link }),
+        ...(fields.imageUrl !== undefined && { imageUrl: fields.imageUrl || null }),
+        ...(fields.category !== undefined && { category: fields.category || null }),
       },
+      include: POST_INCLUDE,
     });
 
     return jsonResponse(updated, 200, request, { feedId: existing.feedId, startedAt });

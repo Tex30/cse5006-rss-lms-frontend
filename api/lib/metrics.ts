@@ -115,12 +115,23 @@ export async function collectMetrics(): Promise<Metrics> {
     prisma.post.findMany({
       orderBy: { publishedAt: "desc" },
       take: 5,
-      select: { id: true, title: true, author: true, publishedAt: true },
+      select: {
+        id: true,
+        title: true,
+        publishedAt: true,
+        author: { select: { name: true } },
+      },
     }),
-    prisma.post.groupBy({
-      by: ["author"],
-      _count: { author: true },
-      orderBy: { _count: { author: "desc" } },
+    // Now the relation exists, this reads the authors table and counts their
+    // posts rather than grouping a repeated string — the count comes from the
+    // foreign key, so it cannot drift from what is actually published.
+    prisma.author.findMany({
+      // Only authors who have actually published. Now that an author can exist
+      // independently of any post, a plain top-five would pad the chart with
+      // zero-post rows whenever fewer than five people had written anything.
+      where: { posts: { some: {} } },
+      include: { _count: { select: { posts: true } } },
+      orderBy: { posts: { _count: "desc" } },
       take: 5,
     }),
   ]);
@@ -219,13 +230,13 @@ export async function collectMetrics(): Promise<Metrics> {
         count: feed._count.posts,
       })),
       topAuthors: authorsRaw.map((row) => ({
-        author: row.author,
-        count: row._count.author,
+        author: row.name,
+        count: row._count.posts,
       })),
       recentPosts: recentPosts.map((post) => ({
         id: post.id,
         title: post.title,
-        author: post.author,
+        author: post.author.name,
         publishedAt: post.publishedAt.toISOString(),
       })),
     },
