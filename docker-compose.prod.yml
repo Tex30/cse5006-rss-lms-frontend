@@ -1,0 +1,46 @@
+# Production overlay. Michael Teixeira.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Applied on top of docker-compose.yml, changing only what deployment requires:
+#
+#  1. An nginx container serving the frontend and API from ONE origin on port
+#     80, so browser requests become relative paths. Without this the frontend
+#     would still tell browsers to call http://localhost:4080 — the visitor's
+#     own machine — because NEXT_PUBLIC_ variables are baked into the bundle
+#     when `next build` runs and cannot be changed afterwards.
+#
+#  2. The frontend built with NEXT_PUBLIC_API_URL=same-origin, which is what
+#     tells lib/api-url.ts to emit relative paths.
+#
+# Ports 3000 and 4080 stay published so each service can still be reached
+# directly while debugging. On a cloud host the security group is what closes
+# them: open 80 to the world and 22 to your own address only.
+
+services:
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: same-origin
+    environment:
+      NEXT_PUBLIC_API_URL: same-origin
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: rss-nginx
+    restart: unless-stopped
+    depends_on:
+      - frontend
+      - api
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      # Proxies through to the API's real healthcheck, so this reports the
+      # whole path being up rather than just nginx itself.
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

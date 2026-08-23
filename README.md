@@ -100,6 +100,78 @@ docker compose logs -f api # follow API logs
 docker compose down        # stop (add -v to drop the database volume)
 ```
 
+## Deploying it
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+Everything is then served from **one origin on port 80**, through nginx.
+
+### Why a reverse proxy is needed at all
+
+`NEXT_PUBLIC_API_URL` is substituted into the JavaScript bundle when
+`next build` runs — it is **not** read at runtime. A stack deployed to a server
+without addressing that would still tell every browser to call
+`http://localhost:4080`, which is *the visitor's own machine*. Server-rendered
+pages would look fine while every client-side page silently failed, which is a
+confusing way to find out.
+
+Serving both apps from one origin removes the problem instead of configuring
+around it:
+
+```
+browser ──▶ nginx :80 ──┬── /api/*, /health, /count ──▶ api:3000
+                        └── everything else          ──▶ frontend:3000
+```
+
+The browser now issues **relative** paths (`/api/posts`), so:
+
+- no address is baked into the image — a changed server IP does not matter
+- **CORS no longer applies**, because there is no cross-origin request left
+
+`lib/api-url.ts` holds that decision. The production build sets
+`NEXT_PUBLIC_API_URL=same-origin`, a deliberate sentinel rather than an empty
+string: an empty `NEXT_PUBLIC_` value is indistinguishable from one that was
+never set, and would fall back to localhost.
+
+### The header block that matters
+
+nginx forwards `X-Forwarded-For`. Without it the API would see every request
+arriving from nginx's own container address, and the "unique clients" figure
+would collapse to **1** — the dashboard would be quietly wrong rather than
+visibly broken. Verified by sending two requests with identical user agents and
+different forwarded addresses, and confirming they produce different client
+ids.
+
+### Testing a deployed build
+
+The production build only works behind the proxy, so the tests point at that
+origin:
+
+```bash
+npx playwright test -c playwright.proxy.config.ts
+```
+
+Same twelve tests, aimed at port 80. Passing them locally is what proves the
+proxy is wired correctly before the stack goes near a cloud host.
+
+### On a cloud host
+
+1. Build images locally and push to a registry, then `docker compose pull` on
+   the instance — `next build` needs more memory than a small VM comfortably
+   has, and building on the server turns a two-minute deploy into a
+   twenty-minute one that can fail on out-of-memory.
+2. Security group: open **80** to the world, **22** to your own address only.
+   Ports 3000 and 4080 stay published on the host for debugging, and the
+   firewall is what closes them.
+3. Attach a static/elastic IP, otherwise the address changes whenever the
+   instance stops.
+
+Known limitations: single instance with no redundancy (the JMeter results show
+saturation around 300 requests/second), no HTTPS without a domain and
+certificate, and the request log grows without bound.
+
 ## API
 
 Base URL `http://localhost:4080`.

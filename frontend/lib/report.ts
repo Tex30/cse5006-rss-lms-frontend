@@ -4,6 +4,8 @@
 // questions: metrics are the live state, a report is a fixed window compared
 // against the one before it.
 
+import { apiBaseUrl } from "@/lib/api-url";
+
 export interface PeriodTotals {
   requests: number;
   errors: number;
@@ -39,7 +41,7 @@ export interface Report {
   generatedAt: string;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4080";
+const API_URL = apiBaseUrl();
 
 export async function getReport(days: number): Promise<Report> {
   const res = await fetch(`${API_URL}/api/report?days=${days}`, {
