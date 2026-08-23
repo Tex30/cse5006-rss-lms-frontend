@@ -5,7 +5,9 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: rssuser
-      POSTGRES_PASSWORD: rsspassword
+      # Overridable for deployment via a .env file next to this compose file.
+      # The default keeps local development a single command with no setup.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rsspassword}
       POSTGRES_DB: rssdb
     ports:
       # Host 5433 (not 5432) to avoid clashing with any Postgres already
@@ -33,7 +35,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://rssuser:rsspassword@postgres:5432/rssdb?schema=public
+      DATABASE_URL: postgresql://rssuser:${POSTGRES_PASSWORD:-rsspassword}@postgres:5432/rssdb?schema=public
     restart: "no"
 
   api:
@@ -47,7 +49,7 @@ services:
         condition: service_completed_successfully
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://rssuser:rsspassword@postgres:5432/rssdb?schema=public
+      DATABASE_URL: postgresql://rssuser:${POSTGRES_PASSWORD:-rsspassword}@postgres:5432/rssdb?schema=public
     ports:
       - "4080:3000"
     healthcheck:
