@@ -17,8 +17,18 @@
 # directly while debugging. On a cloud host the security group is what closes
 # them: open 80 to the world and 22 to your own address only.
 
+# Set REGISTRY to your own namespace before pushing, e.g.
+#   $env:REGISTRY = "tex30"        (PowerShell)
+#   export REGISTRY=tex30          (bash)
 services:
+  api:
+    # Named so the image can be pushed to a registry and pulled on the server.
+    # Building on a small cloud instance is slow and can run out of memory
+    # part-way through `next build`; building here and pulling there does not.
+    image: ${REGISTRY:-local}/cse5006-api:latest
+
   frontend:
+    image: ${REGISTRY:-local}/cse5006-frontend:latest
     build:
       args:
         NEXT_PUBLIC_API_URL: same-origin
