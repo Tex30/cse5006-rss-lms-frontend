@@ -4,6 +4,8 @@
 // URL itself, so if the metrics endpoints move or change shape only this file
 // needs editing.
 
+import { apiBaseUrl } from "@/lib/api-url";
+
 export interface FeedStatus {
   id: string;
   title: string;
@@ -61,7 +63,7 @@ export interface AlertPayload {
   generatedAt: string;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4080";
+const API_URL = apiBaseUrl();
 
 /**
  * Unlike the read helpers in lib/posts.ts, these throw rather than returning

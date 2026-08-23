@@ -3,8 +3,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { apiBaseUrl } from "@/lib/api-url";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4080";
+const API_URL = apiBaseUrl();
 const ROTATE_SECONDS = 8;
 
 interface FeedSummary {

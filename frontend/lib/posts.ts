@@ -4,6 +4,11 @@
 // from the RSS Server API instead — every page still calls the same functions,
 // so nothing downstream had to change. The write functions below back the
 // admin page.
+//
+// Server-rendered pages reach the API over the Docker network; the browser
+// reaches it through the published port, or relatively when both are served
+// from one origin. That decision lives in lib/api-url.ts.
+import { apiBaseUrl } from "@/lib/api-url";
 
 export interface Feed {
   id: string;
@@ -51,22 +56,6 @@ export interface Post {
   publishedAt: string;
   feedId: string;
   feed?: { id: string; title: string };
-}
-
-/**
- * Server-rendered pages reach the API over the Docker network; the browser
- * reaches it through the published port on localhost. Falls back to the
- * public URL when running outside Docker.
- */
-function apiBaseUrl(): string {
-  if (typeof window === "undefined") {
-    return (
-      process.env.INTERNAL_API_URL ??
-      process.env.NEXT_PUBLIC_API_URL ??
-      "http://localhost:4080"
-    );
-  }
-  return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4080";
 }
 
 export async function getAllPosts(): Promise<Post[]> {
