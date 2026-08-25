@@ -1,0 +1,15 @@
+# Prometheus scrape configuration. Michael Teixeira.
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  # Metrics the applications emitted, republished by the collector.
+  - job_name: otel-collector-app-metrics
+    static_configs:
+      - targets: ["otel-collector:8889"]
+
+  # The collector's own health: how much it received, dropped or failed to
+  # export. Monitoring the monitoring is the part people skip.
+  - job_name: otel-collector-internal
+    static_configs:
+      - targets: ["otel-collector:8888"]
