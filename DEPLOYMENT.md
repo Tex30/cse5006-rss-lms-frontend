@@ -166,6 +166,39 @@ without `same-origin`. Rebuild and push it.
 
 ---
 
+## 5b. Observability stack
+
+Add the third overlay to run Jaeger, Zipkin, Prometheus and the OpenTelemetry
+Collector alongside the application:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.otel.yml up -d --build
+```
+
+| UI | Port | Answers |
+|---|---:|---|
+| Jaeger | 16686 | where did the time go inside this request |
+| Zipkin | 9411 | span-by-span breakdown of one call |
+| Prometheus | 9090 | metrics, including the collector's own health |
+
+Those three ports must be opened in the security group **individually** — a
+missing one is the usual cause of "everything works except that one screen".
+
+**This does not replace the request log.** The two answer different questions:
+`RequestLog` feeds the dashboard (how much traffic, which feeds, which
+clients), while traces show where time went inside a single request. The
+instance needs roughly 8 GB of memory to run both comfortably — a t3.large.
+
+Verify the whole pipeline in one command:
+
+```powershell
+.\preflight.ps1 -BaseUrl http://<public-ip>
+```
+
+Add `-NoOtel` when running without the observability overlay.
+
+---
+
 ## 6. Restarting after the lab session expires
 
 AWS Academy Lab sessions stop the instance. The **database survives** because
@@ -173,7 +206,7 @@ Postgres uses a named volume, so this is a restart rather than a redeploy:
 
 ```bash
 cd ~/rss
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.otel.yml up -d
 docker compose ps                # everything Up, postgres and nginx healthy
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost/health
 ```

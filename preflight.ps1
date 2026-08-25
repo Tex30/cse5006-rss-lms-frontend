@@ -7,7 +7,9 @@
 # in front of an audience.
 
 param(
-    [string]$BaseUrl = "http://localhost"
+    [string]$BaseUrl = "http://localhost",
+    # Skip the tracing checks when the observability overlay is not running.
+    [switch]$NoOtel
 )
 
 $ErrorActionPreference = "Continue"
@@ -89,6 +91,39 @@ Check "report and CSV export" {
     $csv = Invoke-WebRequest -Uri "$BaseUrl/api/report?days=7&format=csv" -TimeoutSec 10 -UseBasicParsing
     if ($csv.Headers["Content-Type"] -notmatch "csv") { throw "CSV content-type missing" }
     "$($r.totals.requests) requests in period, CSV exports"
+}
+
+if (-not $NoOtel) {
+    # The host without a port, so the observability UIs can be reached on theirs.
+    $otelHost = ($BaseUrl -replace ":\d+$", "")
+
+    Check "Jaeger has both services" {
+        $svc = Invoke-RestMethod -Uri "$otelHost`:16686/api/services" -TimeoutSec 15
+        foreach ($n in @("rss-api", "rss-frontend")) {
+            if ($svc.data -notcontains $n) { throw "$n has not reported a trace" }
+        }
+        "rss-api and rss-frontend reporting"
+    }
+
+    Check "Zipkin has both services" {
+        $svc = Invoke-RestMethod -Uri "$otelHost`:9411/api/v2/services" -TimeoutSec 15
+        if ($svc.Count -lt 2) { throw "only $($svc.Count) service(s)" }
+        "$($svc.Count) services"
+    }
+
+    Check "collector exporting spans" {
+        # Received but not exported means the pipeline is silently dropping data.
+        $q = Invoke-RestMethod -Uri "$otelHost`:9090/api/v1/query?query=otelcol_exporter_send_failed_spans" -TimeoutSec 15
+        $failed = 0
+        foreach ($r in $q.data.result) { $failed += [int]$r.value[1] }
+        if ($failed -gt 0) { throw "$failed spans failed to export" }
+
+        $sent = Invoke-RestMethod -Uri "$otelHost`:9090/api/v1/query?query=otelcol_exporter_sent_spans" -TimeoutSec 15
+        $total = 0
+        foreach ($r in $sent.data.result) { $total += [int]$r.value[1] }
+        if ($total -lt 1) { throw "no spans exported yet - browse the site first" }
+        "$total spans exported, 0 failed"
+    }
 }
 
 Write-Host ""
