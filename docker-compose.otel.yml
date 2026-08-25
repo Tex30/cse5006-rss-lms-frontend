@@ -1,0 +1,65 @@
+# Observability overlay. Michael Teixeira.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+#                  -f docker-compose.otel.yml up -d --build
+#
+# Adds distributed tracing and metrics alongside the application's own
+# instrumentation. The two answer different questions: the RequestLog feeds the
+# product dashboard (how much traffic, which feeds, which clients), while these
+# traces show where time went inside a single request.
+
+services:
+  api:
+    environment:
+      OTEL_SERVICE_NAME: rss-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    depends_on:
+      otel-collector:
+        condition: service_started
+
+  frontend:
+    environment:
+      OTEL_SERVICE_NAME: rss-frontend
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    container_name: rss-otel-collector
+    restart: unless-stopped
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel/collector-config.yaml:/etc/otel/config.yaml:ro
+    ports:
+      - "4317:4317"    # OTLP gRPC
+      - "4318:4318"    # OTLP HTTP
+      - "8888:8888"    # collector's own metrics
+      - "8889:8889"    # application metrics for Prometheus to scrape
+      - "13133:13133"  # health check
+    depends_on:
+      - jaeger
+      - zipkin
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    container_name: rss-jaeger
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"  # web interface
+
+  zipkin:
+    image: openzipkin/zipkin:3.4
+    container_name: rss-zipkin
+    restart: unless-stopped
+    ports:
+      - "9411:9411"
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    container_name: rss-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./otel/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
