@@ -4,7 +4,7 @@
 // questions: metrics are the live state, a report is a fixed window compared
 // against the one before it.
 
-import { apiBaseUrl } from "@/lib/api-url";
+import { apiBaseUrl, browserBaseUrl } from "@/lib/api-url";
 
 export interface PeriodTotals {
   requests: number;
@@ -53,7 +53,8 @@ export async function getReport(days: number): Promise<Report> {
 
 /** The API builds the CSV; the browser only needs to be pointed at it. */
 export function csvUrl(days: number): string {
-  return `${API_URL}/api/report?days=${days}&format=csv`;
+  // An href the browser follows, so never the internal Docker address.
+  return `${browserBaseUrl()}/api/report?days=${days}&format=csv`;
 }
 
 export function formatChange(change: number | null): string {

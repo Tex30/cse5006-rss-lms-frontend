@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { apiBaseUrl } from "@/lib/api-url";
+import { apiBaseUrl, browserBaseUrl } from "@/lib/api-url";
 
 const API_URL = apiBaseUrl();
 const ROTATE_SECONDS = 8;
@@ -207,7 +207,11 @@ export default function RssClientPage() {
           )}
 
           <a
-            href={feedId ? `${API_URL}/api/rss?feedId=${feedId}` : `${API_URL}/api/rss`}
+            href={
+              feedId
+                ? `${browserBaseUrl()}/api/rss?feedId=${feedId}`
+                : `${browserBaseUrl()}/api/rss`
+            }
             target="_blank"
             rel="noopener noreferrer"
             className="rounded text-sm font-medium text-accent hover:underline focus-ring"
