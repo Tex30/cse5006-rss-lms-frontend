@@ -40,7 +40,11 @@ services:
     healthcheck:
       # Proxies through to the API's real healthcheck, so this reports the
       # whole path being up rather than just nginx itself.
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      #
+      # 127.0.0.1, not localhost: nginx listens on IPv4 only, but localhost
+      # resolves to ::1 first inside the container, so the check was refused
+      # and reported unhealthy while the proxy was serving traffic fine.
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/health"]
       interval: 30s
       timeout: 5s
       retries: 3
